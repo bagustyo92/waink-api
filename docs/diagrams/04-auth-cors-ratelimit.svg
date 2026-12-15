@@ -1,137 +1,133 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620" role="img" aria-label="Cross-Repo Google Auth, CORS and Rate-Limit Flow">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620" role="img" aria-label="Cross-Repo Google Auth Gate, CORS and Rate-Limit Flow">
   <defs>
     <style>
       .t { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
       .m { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-      .title { font-size: 20px; font-weight: 700; fill: #0F172A; }
-      .sub { font-size: 12.5px; fill: #475569; }
-      .h3 { font-size: 14px; font-weight: 700; fill: #0F172A; }
-      .body { font-size: 11.5px; fill: #334155; }
-      .code { font-size: 10.5px; fill: #0F172A; }
-      .pill { font-size: 10px; font-weight: 700; }
+      .title { font-size: 20px; font-weight: 800; fill: #111315; letter-spacing: -0.02em; }
+      .sub { font-size: 12.5px; fill: #525866; }
+      .h3 { font-size: 13.5px; font-weight: 700; fill: #111315; }
+      .body { font-size: 11.5px; fill: #333842; }
+      .code { font-size: 10.5px; fill: #111315; }
+      .tag { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
       .muted { font-size: 10.5px; fill: #64748B; }
     </style>
-    <marker id="arr-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0284C7"/>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#111315"/>
     </marker>
-    <marker id="arr-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0F766E"/>
     </marker>
-    <marker id="arr-r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#B91C1C"/>
     </marker>
-    <filter id="sh" x="-5%" y="-5%" width="110%" height="115%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
-    </filter>
   </defs>
 
-  <rect width="1160" height="620" rx="16" fill="#F8FAFC"/>
-  <rect x="1" y="1" width="1158" height="618" rx="15" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect width="1160" height="620" rx="12" fill="#FAFAF8"/>
+  <rect x="1" y="1" width="1158" height="618" rx="11" fill="none" stroke="#E4E6E8" stroke-width="1.5"/>
 
-  <!-- Header -->
-  <text x="32" y="40" class="t title">4. Cross-Repo Security — Google Auth, CORS &amp; Rate Limiting</text>
-  <text x="32" y="60" class="t sub">Kenapa 2 Repo Tetap Aman di iOS Safari &amp; Android Chrome Tanpa Drama Third-Party Cookie</text>
+  <text x="32" y="40" class="t title">04 · Cross-Repo Security — Auth Gate at Launch, CORS &amp; Rate Limit</text>
+  <text x="32" y="60" class="t sub">Login 1x di awal saat buka PWA · Bearer JWT lolos Safari ITP · 3-Layer Atomic Redis Limiter</text>
 
   <!-- LEFT: PWA ORIGIN -->
-  <rect x="28" y="88" width="320" height="312" rx="12" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="1.8" filter="url(#sh)"/>
-  <rect x="28" y="88" width="320" height="34" rx="12" fill="#4F46E5"/>
-  <rect x="28" y="108" width="320" height="14" fill="#4F46E5"/>
-  <text x="44" y="110" class="t pill" fill="#FFFFFF">ORIGIN A · waink-web.vercel.app</text>
+  <rect x="28" y="88" width="320" height="316" rx="8" fill="#FFFFFF" stroke="#111315" stroke-width="1.5"/>
+  <rect x="28" y="88" width="320" height="34" rx="8" fill="#14171B"/>
+  <rect x="28" y="108" width="320" height="14" fill="#14171B"/>
+  <text x="44" y="110" class="m tag" fill="#D9F950">ORIGIN A · waink-web.vercel.app</text>
 
-  <text x="44" y="148" class="t h3">1. Login via Google Identity Services</text>
-  <text x="44" y="168" class="t body">User tap "Sign in with Google" → dapat</text>
-  <text x="44" y="185" class="m code" fill="#4338CA">id_token (JWT, valid 1 jam)</text>
+  <text x="44" y="148" class="t h3">1. Auth Gate (Saat App Dibuka)</text>
+  <text x="44" y="167" class="t body">Belum login? Tampil Auth Gate dulu.</text>
+  <text x="44" y="184" class="t body">Login Google → dapat <tspan class="m code">id_token</tspan> (1 jam)</text>
+  <text x="44" y="201" class="t body">Auto silent-refresh sebelum expire.</text>
 
-  <text x="44" y="216" class="t h3">2. Kirim via Header (Bukan Cookie!)</text>
-  <rect x="44" y="226" width="288" height="66" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
-  <text x="54" y="246" class="m code">POST https://waink-api.vercel.app/api/scan</text>
-  <text x="54" y="264" class="m code" fill="#047857">Authorization: Bearer &lt;id_token&gt;</text>
-  <text x="54" y="281" class="m code">Content-Type: application/json</text>
+  <text x="44" y="229" class="t h3">2. Kirim via Bearer Header (No Cookie)</text>
+  <rect x="44" y="239" width="288" height="64" rx="6" fill="#FAFAF8" stroke="#CBD5E1"/>
+  <text x="54" y="258" class="m code">POST https://waink-api.vercel.app/api/scan</text>
+  <text x="54" y="275" class="m code" fill="#0F766E">Authorization: Bearer &lt;id_token&gt;</text>
+  <text x="54" y="292" class="m code">Content-Type: application/json</text>
 
-  <rect x="44" y="308" width="288" height="76" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
-  <text x="56" y="328" class="t pill" fill="#047857">KENAPA BEARER TOKEN?</text>
-  <text x="56" y="346" class="t body">iOS Safari ITP memblokir cross-site cookie.</text>
-  <text x="56" y="363" class="t body">Header Bearer 100% lolos iOS/Android &amp;</text>
-  <text x="56" y="378" class="t body">langsung siap kalau nanti bikin Native App.</text>
+  <rect x="44" y="316" width="288" height="72" rx="6" fill="#ECFDF5" stroke="#0F766E"/>
+  <text x="56" y="335" class="m tag" fill="#0F766E">KENAPA LOGIN DI AWAL + BEARER?</text>
+  <text x="56" y="352" class="t body">Saat ketemu mobil, kamera langsung siap.</text>
+  <text x="56" y="368" class="t body">Bearer header 100% lolos iOS Safari ITP &amp;</text>
+  <text x="56" y="382" class="t body">siap langsung dipakai native app nanti.</text>
 
-  <!-- MIDDLE: CORS PREFLIGHT & HEADERS -->
-  <rect x="388" y="88" width="374" height="312" rx="12" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.8" filter="url(#sh)"/>
-  <rect x="388" y="88" width="374" height="34" rx="12" fill="#0284C7"/>
-  <rect x="388" y="108" width="374" height="14" fill="#0284C7"/>
-  <text x="404" y="110" class="t pill" fill="#FFFFFF">ORIGIN B · waink-api.vercel.app (CORS &amp; AUTH)</text>
+  <!-- MIDDLE: API CORS & JWT -->
+  <rect x="388" y="88" width="374" height="316" rx="8" fill="#FFFFFF" stroke="#111315" stroke-width="1.5"/>
+  <rect x="388" y="88" width="374" height="34" rx="8" fill="#1F2937"/>
+  <rect x="388" y="108" width="374" height="14" fill="#1F2937"/>
+  <text x="404" y="110" class="m tag" fill="#FFFFFF">ORIGIN B · waink-api.vercel.app</text>
 
-  <text x="404" y="148" class="t h3">A. Exact CORS Headers (No Wildcard *)</text>
-  <rect x="404" y="158" width="342" height="92" rx="8" fill="#F8FAFC" stroke="#BAE6FD"/>
+  <text x="404" y="148" class="t h3">A. Exact CORS Whitelist (No Wildcard *)</text>
+  <rect x="404" y="158" width="342" height="92" rx="6" fill="#FAFAF8" stroke="#CBD5E1"/>
   <text x="414" y="177" class="m code">Access-Control-Allow-Origin: https://waink-web.vercel.app</text>
-  <text x="414" y="195" class="m code">Access-Control-Allow-Methods: POST, OPTIONS</text>
+  <text x="414" y="195" class="m code">Access-Control-Allow-Methods: POST, GET, OPTIONS</text>
   <text x="414" y="213" class="m code">Access-Control-Allow-Headers: Authorization, Content-Type</text>
-  <text x="414" y="231" class="m code">Access-Control-Max-Age: 86400  (cache preflight 24h)</text>
+  <text x="414" y="231" class="m code">Access-Control-Max-Age: 86400 · Vary: Origin</text>
 
   <text x="404" y="276" class="t h3">B. Stateless JWT Verification (~1 ms)</text>
   <text x="404" y="296" class="t body">• Validasi signature via <tspan class="m code">google-auth-library</tspan></text>
   <text x="404" y="314" class="t body">• Cek <tspan class="m code">aud == GOOGLE_CLIENT_ID</tspan> &amp; <tspan class="m code">exp</tspan></text>
   <text x="404" y="332" class="t body">• Cek <tspan class="m code">email_verified == true</tspan></text>
   <text x="404" y="350" class="t body">• Optional env <tspan class="m code">ALLOWED_EMAILS</tspan> (mode privat)</text>
-  <text x="404" y="370" class="t body" fill="#DC2626" font-weight="600">→ Invalid/Expired? Return 401 Unauthorized</text>
+  <text x="404" y="374" class="t body" fill="#B91C1C" font-weight="700">→ Invalid/Expired? Return 401 (with CORS headers)</text>
 
-  <!-- RIGHT: REDIS DUAL RATE LIMITER -->
-  <rect x="802" y="88" width="330" height="312" rx="12" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.8" filter="url(#sh)"/>
-  <rect x="802" y="88" width="330" height="34" rx="12" fill="#DC2626"/>
-  <rect x="802" y="108" width="330" height="14" fill="#DC2626"/>
-  <text x="818" y="110" class="t pill" fill="#FFFFFF">UPSTASH REDIS · DUAL RATE LIMITER</text>
+  <!-- RIGHT: REDIS RATE LIMIT -->
+  <rect x="802" y="88" width="330" height="316" rx="8" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.5"/>
+  <rect x="802" y="88" width="330" height="34" rx="8" fill="#B91C1C"/>
+  <rect x="802" y="108" width="330" height="14" fill="#B91C1C"/>
+  <text x="818" y="110" class="m tag" fill="#FFFFFF">UPSTASH REDIS · 3-LAYER LIMITER</text>
 
   <text x="818" y="148" class="t h3">Layer 1: Per-User Daily Cap</text>
-  <rect x="818" y="158" width="298" height="58" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
-  <text x="828" y="177" class="m code">Key: rl:u:&lt;sha256(email)&gt;:YYYY-MM-DD</text>
+  <rect x="818" y="158" width="298" height="58" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="828" y="177" class="m code">rl:u:&lt;sha256(email)&gt;:YYYY-MM-DD</text>
   <text x="828" y="195" class="t body">Limit: <tspan font-weight="700" fill="#B91C1C">15 scans / user / hari</tspan> (TTL 24h)</text>
-  <text x="828" y="210" class="t muted">Anti spam 1 akun · Incognito tidak mempan</text>
+  <text x="828" y="210" class="t muted">Anti spam · Incognito tidak mempan</text>
 
   <text x="818" y="242" class="t h3">Layer 2: Global Circuit Breaker</text>
-  <rect x="818" y="252" width="298" height="58" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
-  <text x="828" y="271" class="m code">Key: rl:global:YYYY-MM-DD</text>
+  <rect x="818" y="252" width="298" height="58" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="828" y="271" class="m code">rl:global:YYYY-MM-DD</text>
   <text x="828" y="289" class="t body">Limit: <tspan font-weight="700" fill="#B91C1C">200 scans / hari</tspan> (semua user)</text>
-  <text x="828" y="304" class="t muted">Jaga Gemini Free Tier biar tetap Rp 0</text>
+  <text x="828" y="304" class="t muted">Lindungi kuota Gemini Free Tier</text>
 
-  <text x="818" y="336" class="t h3">Layer 3: Refresh Cooldown</text>
-  <text x="818" y="356" class="t body">Tombol "Refresh Harga" maks 1x/jam per slug</text>
-  <text x="818" y="374" class="t body" fill="#DC2626" font-weight="600">→ Over limit? Return 429 + reset timestamp</text>
+  <text x="818" y="336" class="t h3">Layer 3: Refresh + Client Dedup</text>
+  <text x="818" y="356" class="t body">Refresh Harga max 1x/jam per slug +</text>
+  <text x="818" y="373" class="t body">AR client dedup agar mobil sama 1x call</text>
 
-  <!-- ARROWS BETWEEN COLUMNS -->
-  <line x1="348" y1="186" x2="386" y2="186" stroke="#0284C7" stroke-width="2" marker-end="url(#arr-b)"/>
-  <line x1="386" y1="214" x2="348" y2="214" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-g)"/>
-  <line x1="762" y1="226" x2="800" y2="226" stroke="#DC2626" stroke-width="2" marker-end="url(#arr-r)"/>
-  <line x1="800" y1="254" x2="762" y2="254" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-r)"/>
+  <!-- ARROWS -->
+  <line x1="348" y1="190" x2="386" y2="190" stroke="#111315" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="386" y1="216" x2="348" y2="216" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-teal)"/>
+  <line x1="762" y1="226" x2="800" y2="226" stroke="#B91C1C" stroke-width="2" marker-end="url(#arr-red)"/>
+  <line x1="800" y1="252" x2="762" y2="252" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
 
-  <!-- BOTTOM CHECKLIST: ANTI-CORS-PITFALLS -->
-  <rect x="28" y="428" width="1104" height="164" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-  <text x="48" y="454" class="t h3" fill="#0F172A">Checklist Anti-Error CORS di 2-Repo Vercel Setup</text>
+  <!-- BOTTOM CHECKLIST -->
+  <rect x="28" y="432" width="1104" height="160" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="48" y="458" class="t h3">Checklist Anti-Error CORS (2-Repo Vercel)</text>
 
-  <!-- 4 Cards inside bottom checklist -->
-  <rect x="48" y="470" width="252" height="104" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
-  <text x="62" y="492" class="t pill" fill="#0284C7">1. PREFLIGHT OPTIONS</text>
-  <text x="62" y="512" class="t body">Wajib handle method <tspan class="m code">OPTIONS</tspan></text>
-  <text x="62" y="529" class="t body">dengan status <tspan class="m code">204</tspan> SEBELUM</text>
-  <text x="62" y="546" class="t body">cek JWT (karena preflight</text>
-  <text x="62" y="562" class="t body">tidak bawa header Auth).</text>
+  <rect x="48" y="474" width="252" height="100" rx="6" fill="#FAFAF8" stroke="#E4E6E8"/>
+  <text x="62" y="495" class="m tag" fill="#111315">1. PREFLIGHT OPTIONS</text>
+  <text x="62" y="514" class="t body">Handle <tspan class="m code">OPTIONS</tspan> return <tspan class="m code">204</tspan></text>
+  <text x="62" y="531" class="t body">SEBELUM cek JWT karena</text>
+  <text x="62" y="548" class="t body">preflight tidak bawa header</text>
+  <text x="62" y="564" class="t body">Authorization.</text>
 
-  <rect x="316" y="470" width="252" height="104" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
-  <text x="330" y="492" class="t pill" fill="#0284C7">2. ERROR RESPONSES</text>
-  <text x="330" y="512" class="t body">Header CORS harus ikut dikirim</text>
-  <text x="330" y="529" class="t body">di response <tspan class="m code">401/429/500</tspan>,</text>
-  <text x="330" y="546" class="t body">kalau tidak browser salah lapor</text>
-  <text x="330" y="562" class="t body">sebagai "CORS blocked".</text>
+  <rect x="316" y="474" width="252" height="100" rx="6" fill="#FAFAF8" stroke="#E4E6E8"/>
+  <text x="330" y="495" class="m tag" fill="#111315">2. ERROR RESPONSES</text>
+  <text x="330" y="514" class="t body">CORS middleware di layer</text>
+  <text x="330" y="531" class="t body">terluar agar 401/429/500</text>
+  <text x="330" y="548" class="t body">tetap bawa header CORS</text>
+  <text x="330" y="564" class="t body">(tidak salah lapor blocked).</text>
 
-  <rect x="584" y="470" width="252" height="104" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
-  <text x="598" y="492" class="t pill" fill="#0284C7">3. LOCAL DEV ORIGIN</text>
-  <text x="598" y="512" class="t body">Simpan daftar origin di env</text>
-  <text x="598" y="529" class="m code">CORS_ORIGINS=https://...,</text>
-  <text x="598" y="546" class="m code">http://localhost:5173</text>
-  <text x="598" y="562" class="t body">Cocokkan exact origin per req.</text>
+  <rect x="584" y="474" width="252" height="100" rx="6" fill="#FAFAF8" stroke="#E4E6E8"/>
+  <text x="598" y="495" class="m tag" fill="#111315">3. LOCAL DEV ORIGIN</text>
+  <text x="598" y="514" class="t body">Whitelist multi-origin di env:</text>
+  <text x="598" y="531" class="m code">CORS_ORIGINS=https://...,</text>
+  <text x="598" y="548" class="m code">http://localhost:5173</text>
+  <text x="598" y="564" class="t body">Exact match per request.</text>
 
-  <rect x="852" y="470" width="260" height="104" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
-  <text x="866" y="492" class="t pill" fill="#0284C7">4. VERCEL PREVIEW</text>
-  <text x="866" y="512" class="t body">Tambahkan <tspan class="m code">Vary: Origin</tspan> di</text>
-  <text x="866" y="529" class="t body">response header agar CDN</text>
-  <text x="866" y="546" class="t body">Vercel tidak salah cache</text>
-  <text x="866" y="562" class="t body">header Origin antar env.</text>
+  <rect x="852" y="474" width="260" height="100" rx="6" fill="#FAFAF8" stroke="#E4E6E8"/>
+  <text x="866" y="495" class="m tag" fill="#111315">4. VARY: ORIGIN</text>
+  <text x="866" y="514" class="t body">Wajib kirim <tspan class="m code">Vary: Origin</tspan></text>
+  <text x="866" y="531" class="t body">agar edge CDN Vercel tidak</text>
+  <text x="866" y="548" class="t body">salah cache header Origin</text>
+  <text x="866" y="564" class="t body">antara preview &amp; prod.</text>
 </svg>

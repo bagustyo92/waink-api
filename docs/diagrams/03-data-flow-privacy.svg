@@ -1,141 +1,133 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620" role="img" aria-label="Data Flow, Price Filtering and UU PDP Privacy Boundary">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="640" viewBox="0 0 1160 640" role="img" aria-label="Data Flow, General Feature Enrichment and UU PDP Privacy Boundary">
   <defs>
     <style>
       .t { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
       .m { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-      .title { font-size: 20px; font-weight: 700; fill: #0F172A; }
-      .sub { font-size: 12.5px; fill: #475569; }
-      .zone { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-      .h3 { font-size: 13.5px; font-weight: 700; fill: #0F172A; }
-      .body { font-size: 11.5px; fill: #334155; }
-      .code { font-size: 10.5px; fill: #1E293B; }
-      .pill { font-size: 10px; font-weight: 700; }
+      .title { font-size: 20px; font-weight: 800; fill: #111315; letter-spacing: -0.02em; }
+      .sub { font-size: 12.5px; fill: #525866; }
+      .zone { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+      .h3 { font-size: 13.5px; font-weight: 700; fill: #111315; }
+      .body { font-size: 11.5px; fill: #333842; }
+      .code { font-size: 10.5px; fill: #111315; }
+      .tag { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
     </style>
     <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#111315"/>
     </marker>
-    <marker id="arr-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
-    </marker>
-    <filter id="sh" x="-5%" y="-5%" width="110%" height="115%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
-    </filter>
   </defs>
 
-  <rect width="1160" height="620" rx="16" fill="#F8FAFC"/>
-  <rect x="1" y="1" width="1158" height="618" rx="15" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect width="1160" height="640" rx="12" fill="#FAFAF8"/>
+  <rect x="1" y="1" width="1158" height="638" rx="11" fill="none" stroke="#E4E6E8" stroke-width="1.5"/>
 
-  <!-- Header -->
-  <text x="32" y="40" class="t title">3. Data Flow, Price Hygiene &amp; UU PDP Privacy Boundary</text>
-  <text x="32" y="60" class="t sub">Transformasi Foto Kamera → Canonical Slug → Validated Market Range → Zero-PII Cache &amp; Card Output</text>
+  <text x="32" y="40" class="t title">03 · Data Flow, Hybrid Feature Enrichment &amp; UU PDP Privacy</text>
+  <text x="32" y="60" class="t sub">On-Device Crop → Vision Slug → Hybrid Enrichment (Search + Spec Light-Fetch) → Zero-PII Cache</text>
 
-  <!-- PIPELINE ROW 1: STAGE 1 -> 2 -> 3 -> 4 -->
-  <!-- Stage 1 -->
-  <rect x="28" y="92" width="232" height="176" rx="12" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="1.5" filter="url(#sh)"/>
-  <rect x="28" y="92" width="232" height="28" rx="12" fill="#4F46E5"/>
-  <rect x="28" y="108" width="232" height="12" fill="#4F46E5"/>
-  <text x="42" y="110" class="t pill" fill="#FFFFFF">STAGE 1 · CAPTURE (DEVICE)</text>
-  <text x="42" y="142" class="t body">• Raw Photo (3–8 MB)</text>
-  <text x="42" y="162" class="t body">• Canvas resize max 1024px</text>
-  <text x="42" y="182" class="t body">• Strip EXIF GPS &amp; metadata</text>
-  <text x="42" y="202" class="t body">• JPEG q=0.75 (~250–400 KB)</text>
-  <rect x="42" y="218" width="204" height="36" rx="6" fill="#EEF2FF"/>
-  <text x="52" y="234" class="t pill" fill="#4338CA">Kenapa kompres?</text>
-  <text x="52" y="248" class="t body">Cepat di 4G &amp; aman limit 4.5MB</text>
+  <!-- STAGE 1 -->
+  <rect x="28" y="88" width="234" height="196" rx="8" fill="#FFFFFF" stroke="#111315" stroke-width="1.4"/>
+  <rect x="28" y="88" width="234" height="28" rx="8" fill="#14171B"/>
+  <rect x="28" y="104" width="234" height="12" fill="#14171B"/>
+  <text x="42" y="106" class="m tag" fill="#D9F950">STAGE 1 · AR HOVER CAPTURE</text>
+  <text x="42" y="138" class="t body">• WebGL detect bbox <tspan class="m code">car</tspan></text>
+  <text x="42" y="157" class="t body">• Lock stabil 0.9s + Dedup</text>
+  <text x="42" y="176" class="t body">• Auto-crop area mobil saja</text>
+  <text x="42" y="195" class="t body">• Resize 1024px · Strip EXIF</text>
+  <text x="42" y="214" class="t body">• JPEG q=0.75 (~300 KB)</text>
+  <rect x="42" y="230" width="206" height="40" rx="4" fill="#FAFAF8" stroke="#D1D5DB"/>
+  <text x="52" y="247" class="m tag" fill="#0F766E">HEMAT KUOTA</text>
+  <text x="52" y="262" class="t body">1 mobil = tepat 1 API call</text>
 
-  <!-- Arrow 1->2 -->
-  <line x1="260" y1="180" x2="298" y2="180" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="262" y1="186" x2="296" y2="186" stroke="#111315" stroke-width="2" marker-end="url(#arr)"/>
 
-  <!-- Stage 2 -->
-  <rect x="300" y="92" width="256" height="176" rx="12" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5" filter="url(#sh)"/>
-  <rect x="300" y="92" width="256" height="28" rx="12" fill="#7C3AED"/>
-  <rect x="300" y="108" width="256" height="12" fill="#7C3AED"/>
-  <text x="314" y="110" class="t pill" fill="#FFFFFF">STAGE 2 · VISION EXTRACTION</text>
-  <text x="314" y="142" class="t body">• Analisa eksterior bodi saja</text>
-  <text x="314" y="162" class="t body">• Abaikan pelat nomor &amp; wajah</text>
-  <text x="314" y="182" class="t body">• Normalisasi ke Canonical Slug:</text>
-  <rect x="314" y="192" width="228" height="26" rx="5" fill="#F5F3FF" stroke="#DDD6FE"/>
-  <text x="324" y="209" class="m code" fill="#5B21B6">mitsubishi-xpander-cross-2019-2022</text>
-  <text x="314" y="237" class="t body">• Confidence &lt; 0.55 → <tspan font-weight="700" fill="#DC2626">UNKNOWN</tspan></text>
-  <text x="314" y="255" class="t body" fill="#047857" font-weight="600">✓ Image buffer langsung dibuang</text>
+  <!-- STAGE 2 -->
+  <rect x="298" y="88" width="248" height="196" rx="8" fill="#FFFFFF" stroke="#111315" stroke-width="1.4"/>
+  <rect x="298" y="88" width="248" height="28" rx="8" fill="#1F2937"/>
+  <rect x="298" y="104" width="248" height="12" fill="#1F2937"/>
+  <text x="312" y="106" class="m tag" fill="#FFFFFF">STAGE 2 · VISION EXTRACTION</text>
+  <text x="312" y="138" class="t body">• Eksterior bodi mobil saja</text>
+  <text x="312" y="157" class="t body">• Abaikan pelat nomor &amp; wajah</text>
+  <text x="312" y="176" class="t body">• Canonical Slug:</text>
+  <rect x="312" y="185" width="220" height="24" rx="4" fill="#FAFAF8" stroke="#111315"/>
+  <text x="320" y="201" class="m code">mitsubishi-xpander-cross-2019-2022</text>
+  <text x="312" y="232" class="t body">• <tspan class="m code">confidence &lt; 0.55</tspan> → <tspan fill="#B91C1C" font-weight="700">UNKNOWN</tspan></text>
+  <text x="312" y="256" class="t body" fill="#0F766E" font-weight="700">✓ Image buffer langsung dibuang</text>
 
-  <!-- Arrow 2->3 -->
-  <line x1="556" y1="180" x2="594" y2="180" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="546" y1="186" x2="580" y2="186" stroke="#111315" stroke-width="2" marker-end="url(#arr)"/>
 
-  <!-- Stage 3 -->
-  <rect x="596" y="92" width="268" height="176" rx="12" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.5" filter="url(#sh)"/>
-  <rect x="596" y="92" width="268" height="28" rx="12" fill="#0284C7"/>
-  <rect x="596" y="108" width="268" height="12" fill="#0284C7"/>
-  <text x="610" y="110" class="t pill" fill="#FFFFFF">STAGE 3 · GROUNDING &amp; HYGIENE</text>
-  <text x="610" y="142" class="t body">• Query: OLX, Mobil123, Oto, Carmudi</text>
-  <text x="610" y="162" class="t body">• <tspan font-weight="700" fill="#DC2626">Filter Jebakan DP Kredit:</tspan></text>
-  <text x="620" y="178" class="t body">Buang "DP/TDP/angsuran" &amp; outlier</text>
-  <text x="620" y="193" class="t body">&lt;50% median harga cash wajar</text>
-  <text x="610" y="214" class="t body">• Breakdown varian (Bensin/Diesel/AT)</text>
-  <text x="610" y="234" class="t body">• Tag fitur ADAS/PBD: <tspan font-style="italic">"tergantung trim"</tspan></text>
-  <text x="610" y="254" class="t body">• Simpan JSON ~2 KB ke Redis (30d)</text>
+  <!-- STAGE 3 -->
+  <rect x="582" y="88" width="286" height="196" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+  <rect x="582" y="88" width="286" height="28" rx="8" fill="#0F766E"/>
+  <rect x="582" y="104" width="286" height="12" fill="#0F766E"/>
+  <text x="596" y="106" class="m tag" fill="#FFFFFF">STAGE 3 · HYBRID ENRICHMENT</text>
+  <text x="596" y="136" class="t body"><tspan font-weight="700">A. Harga (Search Grounding):</tspan></text>
+  <text x="606" y="153" class="t body">OLX, Mobil123, Oto, Carmudi — filter</text>
+  <text x="606" y="168" class="t body">buang DP/TDP/angsuran &amp; outlier &lt;50%</text>
+  <text x="596" y="191" class="t body"><tspan font-weight="700">B. Fitur General (Search + Light-Fetch):</tspan></text>
+  <text x="606" y="208" class="t body">Parse spek Oto/Carmudi (cheerio, no</text>
+  <text x="606" y="223" class="t body">Playwright): Safety/ADAS, Comfort,</text>
+  <text x="606" y="238" class="t body">Power Backdoor, Keyless, Sunroof, CarPlay</text>
+  <text x="596" y="264" class="m code" fill="#B91C1C">→ Cache JSON ~2.5 KB ke Redis (30d)</text>
 
-  <!-- Arrow 3->4 -->
-  <line x1="864" y1="180" x2="902" y2="180" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="868" y1="186" x2="902" y2="186" stroke="#111315" stroke-width="2" marker-end="url(#arr)"/>
 
-  <!-- Stage 4 -->
-  <rect x="904" y="92" width="228" height="176" rx="12" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.5" filter="url(#sh)"/>
-  <rect x="904" y="92" width="228" height="28" rx="12" fill="#D97706"/>
-  <rect x="904" y="108" width="228" height="12" fill="#D97706"/>
-  <text x="918" y="110" class="t pill" fill="#FFFFFF">STAGE 4 · WAiNK CARD OUTPUT</text>
-  <text x="918" y="140" class="t body">• Model + Tahun + Confidence</text>
-  <text x="918" y="158" class="t body">• Range Bekas + Varian + Tgl</text>
-  <text x="918" y="176" class="t body">• Harga Rilis &amp; Status Jual Baru</text>
-  <text x="918" y="194" class="t body">• Mesin, BBM, Kursi, Fitur ADAS</text>
-  <text x="918" y="212" class="t body">• Pros &amp; Cons (2+2 poin)</text>
-  <text x="918" y="230" class="t body">• Deep-Link FB Mkt / OLX / Oto</text>
-  <text x="918" y="250" class="t body">• Tombol "Refresh Harga"</text>
+  <!-- STAGE 4 -->
+  <rect x="904" y="88" width="228" height="196" rx="8" fill="#14171B"/>
+  <rect x="904" y="88" width="228" height="28" rx="8" fill="#D9F950"/>
+  <rect x="904" y="104" width="228" height="12" fill="#D9F950"/>
+  <text x="918" y="106" class="m tag" fill="#111315">STAGE 4 · AR HUD + SHEET</text>
+  <text x="918" y="136" class="t body" fill="#F4F5F7">• Live AR Pill: Model + Harga</text>
+  <text x="918" y="155" class="t body" fill="#F4F5F7">• Variant Breakdown (MT/AT)</text>
+  <text x="918" y="174" class="t body" fill="#F4F5F7">• Harga Rilis &amp; Status Baru</text>
+  <text x="918" y="193" class="t body" fill="#F4F5F7">• General Features (3 Grup):</text>
+  <text x="928" y="209" class="t body" fill="#9BA3AF">Safety · Comfort · Infotainment</text>
+  <text x="918" y="228" class="t body" fill="#F4F5F7">• Pros &amp; Cons (2+2 poin)</text>
+  <text x="918" y="247" class="t body" fill="#D9F950">• 1-Tap FB Mkt / OLX / Oto</text>
+  <text x="918" y="266" class="t body" fill="#9BA3AF">• Tombol Refresh Harga</text>
 
-  <!-- PRIVACY CLASSIFICATION ZONES (BOTTOM HALF) -->
-  <text x="32" y="308" class="t zone" fill="#0F172A">DATA RETENTION &amp; UU PDP PRIVACY BOUNDARY</text>
+  <!-- PRIVACY BOUNDARY SECTION -->
+  <text x="32" y="324" class="t zone" fill="#111315">DATA RETENTION &amp; UU PDP PRIVACY BOUNDARY</text>
 
-  <!-- Zone A: Ephemeral -->
-  <rect x="28" y="324" width="350" height="266" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
-  <rect x="44" y="340" width="180" height="22" rx="11" fill="#DC2626"/>
-  <text x="134" y="355" text-anchor="middle" class="t pill" fill="#FFFFFF">EPHEMERAL · TIDAK DISIMPAN</text>
-  <text x="44" y="388" class="t h3">Data Sensitif / Berpotensi PII</text>
-  <text x="44" y="410" class="t body">• Foto kamera mentah &amp; terkompres</text>
-  <text x="44" y="430" class="t body">• Pelat nomor yang tak sengaja terfoto</text>
-  <text x="44" y="450" class="t body">• Wajah pejalan kaki / pengendara</text>
-  <text x="44" y="470" class="t body">• EXIF GPS lokasi (dihapus di browser)</text>
-  <rect x="44" y="492" width="318" height="80" rx="8" fill="#FFFFFF" stroke="#FECACA"/>
-  <text x="56" y="512" class="t pill" fill="#991B1B">ATURAN KERAS:</text>
-  <text x="56" y="530" class="t body">Hanya hidup di RAM selama Step 1 (~1.5s).</text>
-  <text x="56" y="547" class="t body">Dilarang log base64 foto ke console/Vercel Logs.</text>
-  <text x="56" y="564" class="t body">Zero bucket S3/Blob/Cloudinary.</text>
+  <!-- Zone A -->
+  <rect x="28" y="340" width="350" height="270" rx="8" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.4"/>
+  <rect x="44" y="356" width="196" height="22" rx="4" fill="#B91C1C"/>
+  <text x="54" y="371" class="m tag" fill="#FFFFFF">EPHEMERAL · TIDAK DISIMPAN</text>
+  <text x="44" y="402" class="t h3">Data Sensitif / Berpotensi PII</text>
+  <text x="44" y="424" class="t body">• Frame kamera live &amp; cropped JPEG</text>
+  <text x="44" y="443" class="t body">• Pelat nomor &amp; wajah yang tak sengaja masuk</text>
+  <text x="44" y="462" class="t body">• EXIF GPS lokasi (dihapus di browser)</text>
+  <rect x="44" y="486" width="318" height="106" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="56" y="506" class="m tag" fill="#B91C1C">ATURAN KERAS:</text>
+  <text x="56" y="526" class="t body">Hidup di RAM API hanya ~1.5s selama Step 1.</text>
+  <text x="56" y="544" class="t body">Dilarang log base64 foto ke Vercel Logs.</text>
+  <text x="56" y="562" class="t body">Zero bucket S3 / Blob / Cloudinary.</text>
+  <text x="56" y="580" class="t body">Deteksi bounding box berjalan 100% di device.</text>
 
-  <!-- Zone B: Server Cache -->
-  <rect x="404" y="324" width="352" height="266" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
-  <rect x="420" y="340" width="212" height="22" rx="11" fill="#059669"/>
-  <text x="526" y="355" text-anchor="middle" class="t pill" fill="#FFFFFF">SERVER CACHE (REDIS) · ZERO PII</text>
-  <text x="420" y="388" class="t h3">Data Publik Katalog Mobil (TTL 30d)</text>
-  <text x="420" y="410" class="m code">car:toyota-innova-reborn-2016-2022</text>
-  <text x="420" y="430" class="t body">• Spek mesin, harga pasar, fitur, pros/cons</text>
-  <text x="420" y="450" class="t body">• Timestamp <tspan class="m code">updatedAt</tspan> &amp; sumber sitasi</text>
-  <text x="420" y="476" class="t h3">Rate Limit Counter (TTL 24h)</text>
-  <text x="420" y="496" class="m code">rl:sha256(email):2026-12-15 → int</text>
-  <rect x="420" y="514" width="320" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
-  <text x="432" y="534" class="t pill" fill="#047857">PRIVASI EXTRA:</text>
-  <text x="432" y="552" class="t body">Email di-hash (SHA-256) saat jadi Redis key,</text>
-  <text x="432" y="566" class="t body">sehingga Redis tidak menyimpan email mentah.</text>
+  <!-- Zone B -->
+  <rect x="404" y="340" width="352" height="270" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+  <rect x="420" y="356" width="218" height="22" rx="4" fill="#0F766E"/>
+  <text x="430" y="371" class="m tag" fill="#FFFFFF">SERVER CACHE (REDIS) · ZERO PII</text>
+  <text x="420" y="402" class="t h3">Katalog Publik Mobil (TTL 30 Hari)</text>
+  <text x="420" y="424" class="m code">car:mitsubishi-xpander-cross-2019-2022</text>
+  <text x="420" y="444" class="t body">• Harga, spek, fitur general (3 kategori), pros/cons</text>
+  <text x="420" y="464" class="t body">• Timestamp <tspan class="m code">updatedAt</tspan> &amp; sitasi sumber</text>
+  <text x="420" y="492" class="t h3">Rate Limit Counter (TTL 24 Jam)</text>
+  <text x="420" y="512" class="m code">rl:u:sha256(email):2026-12-15 → int</text>
+  <rect x="420" y="530" width="320" height="62" rx="6" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="432" y="550" class="m tag" fill="#0F766E">HASHED EMAIL KEY:</text>
+  <text x="432" y="568" class="t body">Email di-hash SHA-256 sebelum jadi Redis key,</text>
+  <text x="432" y="583" class="t body">Redis tidak pernah menyimpan email mentah.</text>
 
-  <!-- Zone C: Device Only -->
-  <rect x="782" y="324" width="350" height="266" rx="12" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.5"/>
-  <rect x="798" y="340" width="198" height="22" rx="11" fill="#4F46E5"/>
-  <text x="897" y="355" text-anchor="middle" class="t pill" fill="#FFFFFF">DEVICE ONLY · LOCALSTORAGE</text>
-  <text x="798" y="388" class="t h3">Riwayat Scan Pribadi User</text>
-  <text x="798" y="410" class="t body">• Daftar mobil yang pernah di-scan user</text>
-  <text x="798" y="430" class="t body">• Disimpan dalam bentuk teks kartu saja</text>
-  <text x="798" y="450" class="t body">• Tidak pernah dikirim balik ke server</text>
-  <text x="798" y="470" class="t body">• User bebas hapus kapan saja (Clear History)</text>
-  <rect x="798" y="492" width="318" height="80" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
-  <text x="810" y="512" class="t pill" fill="#4338CA">CATATAN FREE TIER GEMINI:</text>
-  <text x="810" y="530" class="t body">Di Gemini API Free Tier, prompt/gambar dapat</text>
-  <text x="810" y="547" class="t body">dipakai Google untuk evaluasi produk. Upgrade</text>
-  <text x="810" y="564" class="t body">ke Paid API key jika ingin jaminan zero-training.</text>
+  <!-- Zone C -->
+  <rect x="782" y="340" width="350" height="270" rx="8" fill="#FFFFFF" stroke="#111315" stroke-width="1.4"/>
+  <rect x="798" y="356" width="194" height="22" rx="4" fill="#111315"/>
+  <text x="808" y="371" class="m tag" fill="#D9F950">DEVICE ONLY · LOCALSTORAGE</text>
+  <text x="798" y="402" class="t h3">Riwayat Scan &amp; Model WebGL</text>
+  <text x="798" y="424" class="t body">• Riwayat mobil yang pernah di-scan (teks saja)</text>
+  <text x="798" y="443" class="t body">• Model WebGL car detector (~3 MB) di-cache SW</text>
+  <text x="798" y="462" class="t body">• User bebas hapus riwayat kapan saja</text>
+  <rect x="798" y="486" width="318" height="106" rx="6" fill="#FAFAF8" stroke="#CBD5E1"/>
+  <text x="810" y="506" class="m tag" fill="#111315">CATATAN GEMINI FREE TIER:</text>
+  <text x="810" y="526" class="t body">Di Gemini API Free Tier, prompt/gambar dapat</text>
+  <text x="810" y="544" class="t body">dipakai Google untuk evaluasi produk. Upgrade</text>
+  <text x="810" y="562" class="t body">ke Paid API key kapan saja jika butuh jaminan</text>
+  <text x="810" y="580" class="t body">zero-training penuh.</text>
 </svg>

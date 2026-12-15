@@ -1,189 +1,191 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="680" viewBox="0 0 1160 680" role="img" aria-label="High-Level System Architecture WAiNK Car Scanner Indonesia">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="700" viewBox="0 0 1160 700" role="img" aria-label="High-Level System Architecture WAiNK Car Scanner Indonesia v2">
   <defs>
     <style>
       .t { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
       .m { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-      .title { font-size: 20px; font-weight: 700; fill: #0F172A; }
-      .sub { font-size: 12.5px; fill: #475569; }
-      .zone { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-      .h3 { font-size: 14px; font-weight: 700; fill: #0F172A; }
-      .body { font-size: 11.5px; fill: #334155; }
+      .title { font-size: 20px; font-weight: 800; fill: #111315; letter-spacing: -0.02em; }
+      .sub { font-size: 12.5px; fill: #525866; }
+      .zone { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+      .h3 { font-size: 13.5px; font-weight: 700; fill: #111315; }
+      .body { font-size: 11.5px; fill: #333842; }
       .muted { font-size: 10.5px; fill: #64748B; }
-      .code { font-size: 10.5px; fill: #1E293B; }
-      .badge { font-size: 10px; font-weight: 700; }
-      .lbl { font-size: 10.5px; font-weight: 600; fill: #1E293B; }
+      .code { font-size: 10.5px; fill: #111315; }
+      .tag { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
     </style>
     <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#111315"/>
     </marker>
-    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0284C7"/>
-    </marker>
-    <marker id="arr-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0F766E"/>
     </marker>
     <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
-    </marker>
-    <marker id="arr-violet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7C3AED"/>
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#B91C1C"/>
     </marker>
     <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/>
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#B45309"/>
     </marker>
-    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
-    </filter>
   </defs>
 
-  <!-- Canvas Background -->
-  <rect width="1160" height="680" rx="16" fill="#F8FAFC"/>
-  <rect x="1" y="1" width="1158" height="678" rx="15" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Warm Editorial Ground -->
+  <rect width="1160" height="700" rx="12" fill="#FAFAF8"/>
+  <rect x="1" y="1" width="1158" height="698" rx="11" fill="none" stroke="#E4E6E8" stroke-width="1.5"/>
 
   <!-- Header -->
-  <text x="32" y="42" class="t title">1. High-Level System Architecture — WAiNK Car Scanner (ID)</text>
-  <text x="32" y="62" class="t sub">2-Repo Serverless Architecture · Rp 0 Free Tier · Stateless Photo Processing (UU PDP Friendly)</text>
+  <text x="32" y="42" class="t title">01 · High-Level System Architecture — WAiNK Car Scanner (ID)</text>
+  <text x="32" y="62" class="t sub">Auth Gate at Launch · Live AR Hover HUD (On-Device Detector) · 2-Repo Serverless · Hybrid Enrichment</text>
 
-  <!-- Top Cost/Stack Pills -->
-  <rect x="820" y="24" width="145" height="28" rx="14" fill="#EEF2FF" stroke="#C7D2FE"/>
-  <text x="892.5" y="42" text-anchor="middle" class="t badge" fill="#4338CA">2 REPOS · VERCEL HOBBY</text>
-  <rect x="975" y="24" width="153" height="28" rx="14" fill="#ECFDF5" stroke="#A7F3D0"/>
-  <text x="1051.5" y="42" text-anchor="middle" class="t badge" fill="#047857">EST. COST: RP 0 / BULAN</text>
+  <!-- Crisp Technical Badges (no pill spam) -->
+  <rect x="826" y="24" width="152" height="26" rx="4" fill="#111315"/>
+  <text x="902" y="41" text-anchor="middle" class="m tag" fill="#D9F950">2 REPOS · VERCEL</text>
+  <rect x="988" y="24" width="140" height="26" rx="4" fill="#FFFFFF" stroke="#111315" stroke-width="1.2"/>
+  <text x="1058" y="41" text-anchor="middle" class="m tag" fill="#111315">EST. RP 0 / BLN</text>
 
-  <!-- ZONE 1: CLIENT / REPO 1 -->
-  <rect x="28" y="88" width="290" height="440" rx="14" fill="#EEF2FF" fill-opacity="0.55" stroke="#A5B4FC" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="44" y="110" class="t zone" fill="#4338CA">REPO 1 · waink-web (Vercel PWA)</text>
-  <text x="44" y="125" class="m muted">https://waink-web.vercel.app</text>
+  <!-- ZONE 1: REPO 1 PWA -->
+  <rect x="28" y="88" width="302" height="462" rx="10" fill="#FFFFFF" stroke="#111315" stroke-width="1.5"/>
+  <rect x="28" y="88" width="302" height="36" rx="10" fill="#111315"/>
+  <rect x="28" y="110" width="302" height="14" fill="#111315"/>
+  <text x="44" y="110" class="m tag" fill="#D9F950">REPO 1 · waink-web (VERCEL PWA)</text>
 
-  <!-- PWA Box -->
-  <rect x="44" y="142" width="258" height="170" rx="10" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5" filter="url(#shadow)"/>
-  <rect x="44" y="142" width="258" height="30" rx="10" fill="#4F46E5"/>
-  <rect x="44" y="160" width="258" height="12" fill="#4F46E5"/>
-  <text x="58" y="162" class="t badge" fill="#FFFFFF">PWA CLIENT (iOS Safari / Android Chrome)</text>
-  <text x="58" y="192" class="t body">• Camera Capture (Point &amp; Shoot)</text>
-  <text x="58" y="212" class="t body">• Client Resize &amp; Compress</text>
-  <text x="68" y="227" class="m muted">max 1024px · JPEG q=0.75 (~300 KB)</text>
-  <text x="58" y="248" class="t body">• Google Sign-In SDK (GIS)</text>
-  <text x="58" y="268" class="t body">• WAiNK Result Card + Refresh CTA</text>
-  <text x="58" y="288" class="t body">• Deep-Link Launcher (FB/OLX/Oto)</text>
+  <text x="44" y="144" class="m muted">https://waink-web.vercel.app</text>
 
-  <!-- Local Storage Box -->
-  <rect x="44" y="334" width="258" height="86" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
-  <text x="58" y="357" class="t h3">Device LocalStorage / IndexedDB</text>
-  <text x="58" y="376" class="t body">• Riwayat scan (teks kartu saja)</text>
-  <text x="58" y="394" class="t body">• Tidak menyimpan foto mobil</text>
-  <text x="58" y="410" class="m muted">Private di perangkat user sendiri</text>
+  <!-- Auth Gate Box -->
+  <rect x="44" y="156" width="270" height="64" rx="6" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.2"/>
+  <text x="56" y="175" class="t h3" fill="#0F766E">1. Auth Gate (Saat Buka App)</text>
+  <text x="56" y="193" class="t body">Login Google 1x di awal → silent refresh</text>
+  <text x="56" y="209" class="m muted">Token siap sebelum kamera nyala</text>
 
-  <!-- User Device Privacy Note -->
-  <rect x="44" y="438" width="258" height="72" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
-  <text x="58" y="458" class="t badge" fill="#047857">UU PDP · CLIENT PRIVACY</text>
-  <text x="58" y="476" class="t body">Foto dikirim ke RAM API saja.</text>
-  <text x="58" y="493" class="t body">Tidak ada upload ke Object Storage.</text>
+  <!-- AR Engine Box -->
+  <rect x="44" y="232" width="270" height="128" rx="6" fill="#14171B"/>
+  <text x="56" y="253" class="m tag" fill="#D9F950">2. LIVE AR HOVER HUD (ON-DEVICE)</text>
+  <text x="56" y="274" class="t body" fill="#F4F5F7">• Live Camera Viewfinder + Reticle Lock</text>
+  <text x="56" y="292" class="t body" fill="#F4F5F7">• WebGL Car Detector (MediaPipe / TF.js)</text>
+  <text x="56" y="310" class="t body" fill="#CBD5E1">• Stability Lock 0.9s + Dedup Hash</text>
+  <text x="56" y="328" class="t body" fill="#CBD5E1">• Auto-Crop &amp; Compress (~300 KB JPEG)</text>
+  <text x="56" y="346" class="t body" fill="#9BA3AF">• Manual Shutter Override + AR Overlay</text>
 
-  <!-- ZONE 2: BACKEND / REPO 2 -->
-  <rect x="378" y="88" width="380" height="440" rx="14" fill="#E0F2FE" fill-opacity="0.55" stroke="#7DD3FC" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="394" y="110" class="t zone" fill="#0369A1">REPO 2 · waink-api (Vercel Serverless Node.js)</text>
-  <text x="394" y="125" class="m muted">https://waink-api.vercel.app · maxDuration: 60s</text>
+  <!-- Full Detail View & LocalStorage -->
+  <rect x="44" y="372" width="270" height="86" rx="6" fill="#FAFAF8" stroke="#D1D5DB"/>
+  <text x="56" y="392" class="t h3">3. Full Detail View &amp; LocalStorage</text>
+  <text x="56" y="410" class="t body">• AR Summary → Tap = Replace Cam w/ Full Card</text>
+  <text x="56" y="427" class="t body">• Multi-car: 1 target fokus (concurrency=1)</text>
+  <text x="56" y="444" class="t body">• Riwayat teks lokal + 1-Tap Deep Links</text>
 
-  <!-- Middleware Layer -->
-  <rect x="394" y="142" width="348" height="104" rx="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.5" filter="url(#shadow)"/>
-  <rect x="394" y="142" width="348" height="28" rx="10" fill="#0284C7"/>
-  <rect x="394" y="158" width="348" height="12" fill="#0284C7"/>
-  <text x="408" y="160" class="t badge" fill="#FFFFFF">API GATEWAY / MIDDLEWARE</text>
-  <text x="408" y="188" class="t body">1. Strict CORS Whitelist (<tspan class="m code">waink-web.vercel.app</tspan>)</text>
-  <text x="408" y="208" class="t body">2. Verify <tspan class="m code">Authorization: Bearer &lt;JWT&gt;</tspan> (Google JWKS)</text>
-  <text x="408" y="228" class="t body">3. Atomic Rate Limit: 15/user/day + 200/global/day</text>
+  <!-- Privacy Badge -->
+  <rect x="44" y="470" width="270" height="64" rx="6" fill="#FAFAF8" stroke="#0F766E" stroke-dasharray="4 3"/>
+  <text x="56" y="489" class="m tag" fill="#0F766E">UU PDP · CLIENT PRIVACY</text>
+  <text x="56" y="507" class="t body">Strip EXIF GPS di browser. Deteksi kotak</text>
+  <text x="56" y="523" class="t body">mobil 100% lokal (nol spam ke server).</text>
 
-  <!-- Orchestrator Box -->
-  <rect x="394" y="264" width="348" height="156" rx="10" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.5" filter="url(#shadow)"/>
-  <text x="408" y="287" class="t h3">2-Step Scan Orchestrator (<tspan class="m code">POST /api/scan</tspan>)</text>
-  <rect x="408" y="298" width="320" height="32" rx="6" fill="#F5F3FF" stroke="#DDD6FE"/>
-  <text x="420" y="318" class="t body"><tspan font-weight="700" fill="#6D28D9">Step 1:</tspan> Vision ID → canonical slug (<tspan class="m code">make-model-gen</tspan>)</text>
-  <rect x="408" y="338" width="320" height="32" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
-  <text x="420" y="358" class="t body"><tspan font-weight="700" fill="#B91C1C">Cache:</tspan> Lookup <tspan class="m code">car:&lt;slug&gt;</tspan> → HIT returns in ~1.5s</text>
-  <rect x="408" y="378" width="320" height="32" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
-  <text x="420" y="398" class="t body"><tspan font-weight="700" fill="#1D4ED8">Step 2 (Miss):</tspan> Search Grounding + DP Filter → Cache 30d</text>
+  <!-- ZONE 2: REPO 2 API -->
+  <rect x="386" y="88" width="374" height="462" rx="10" fill="#FFFFFF" stroke="#111315" stroke-width="1.5"/>
+  <rect x="386" y="88" width="374" height="36" rx="10" fill="#1F2937"/>
+  <rect x="386" y="110" width="374" height="14" fill="#1F2937"/>
+  <text x="402" y="110" class="m tag" fill="#FFFFFF">REPO 2 · waink-api (VERCEL NODE.JS)</text>
 
-  <!-- Deep Link Builder & Ephemeral Notice -->
-  <rect x="394" y="438" width="348" height="72" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-  <text x="408" y="458" class="t h3">Post-Processor &amp; Memory Guard</text>
-  <text x="408" y="476" class="t body">• Generate quick-search URLs (FB Mkt, OLX, Mobil123, Oto)</text>
-  <text x="408" y="494" class="t body">• Discard image buffer immediately after Step 1 finishes</text>
+  <text x="402" y="144" class="m muted">https://waink-api.vercel.app · maxDuration: 60s</text>
 
-  <!-- ZONE 3: MANAGED EXTERNAL SERVICES -->
-  <rect x="818" y="88" width="314" height="440" rx="14" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="834" y="110" class="t zone" fill="#334155">MANAGED CLOUD SERVICES (FREE TIER)</text>
+  <!-- Middleware -->
+  <rect x="402" y="156" width="342" height="104" rx="6" fill="#FAFAF8" stroke="#CBD5E1"/>
+  <text x="414" y="176" class="t h3">API Guard &amp; Middleware</text>
+  <text x="414" y="196" class="t body">1. Strict CORS Whitelist + <tspan class="m code">Vary: Origin</tspan></text>
+  <text x="414" y="215" class="t body">2. Verify <tspan class="m code">Bearer &lt;Google ID Token&gt;</tspan> (JWKS)</text>
+  <text x="414" y="234" class="t body">3. Atomic Rate Limit: 15/user/day · 200/global</text>
+  <text x="414" y="250" class="m muted">Preflight OPTIONS 204 bypasses JWT check</text>
+
+  <!-- 2-Step Orchestrator -->
+  <rect x="402" y="274" width="342" height="184" rx="6" fill="#FAFAF8" stroke="#CBD5E1"/>
+  <text x="414" y="294" class="t h3">2-Step Orchestrator (<tspan class="m code">POST /api/scan</tspan>)</text>
+
+  <rect x="414" y="306" width="318" height="38" rx="4" fill="#FFFFFF" stroke="#111315"/>
+  <text x="424" y="323" class="m tag" fill="#111315">STEP 1 · VISION ID</text>
+  <text x="424" y="338" class="t body">Bodi saja (no plate) → <tspan class="m code">make-model-gen</tspan></text>
+
+  <rect x="414" y="352" width="318" height="38" rx="4" fill="#FEF2F2" stroke="#B91C1C"/>
+  <text x="424" y="369" class="m tag" fill="#B91C1C">CACHE LOOKUP (REDIS)</text>
+  <text x="424" y="384" class="t body"><tspan class="m code">GET car:&lt;slug&gt;</tspan> → HIT returns in ~1.5s</text>
+
+  <rect x="414" y="398" width="318" height="50" rx="4" fill="#ECFDF5" stroke="#0F766E"/>
+  <text x="424" y="415" class="m tag" fill="#0F766E">STEP 2 (MISS) · HYBRID ENRICHMENT</text>
+  <text x="424" y="431" class="t body">Search Grounding (harga + DP filter) +</text>
+  <text x="424" y="444" class="t body">Light-Fetch spek/fitur general → Cache 30d</text>
+
+  <!-- Memory Guard -->
+  <rect x="402" y="470" width="342" height="64" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="414" y="490" class="t h3">Post-Processor &amp; Memory Guard</text>
+  <text x="414" y="508" class="t body">• Build quick-search URLs (FB Mkt, OLX, Mobil123, Oto)</text>
+  <text x="414" y="524" class="t body">• Drop image buffer immediately after Step 1</text>
+
+  <!-- ZONE 3: MANAGED CLOUD -->
+  <rect x="816" y="88" width="316" height="462" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="832" y="110" class="t zone" fill="#525866">MANAGED SERVICES (FREE TIER)</text>
 
   <!-- Google OAuth -->
-  <rect x="834" y="130" width="282" height="84" rx="10" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.5" filter="url(#shadow)"/>
-  <rect x="834" y="130" width="8" height="84" rx="4" fill="#059669"/>
-  <text x="854" y="153" class="t h3">Google Identity Services</text>
-  <text x="854" y="172" class="t body">OAuth 2.0 / OIDC · Public JWKS</text>
-  <text x="854" y="190" class="t body">Stateless auth (nol DB user)</text>
-  <text x="854" y="205" class="m muted">Free · Rp 0</text>
+  <rect x="832" y="126" width="284" height="82" rx="6" fill="#FAFAF8" stroke="#0F766E" stroke-width="1.2"/>
+  <rect x="832" y="126" width="6" height="82" rx="2" fill="#0F766E"/>
+  <text x="848" y="148" class="t h3">Google Identity Services</text>
+  <text x="848" y="167" class="t body">OAuth 2.0 / OIDC · Public JWKS</text>
+  <text x="848" y="185" class="t body">Auth Gate di awal · Stateless (nol DB user)</text>
+  <text x="848" y="200" class="m muted">Free · Rp 0</text>
 
   <!-- Upstash Redis -->
-  <rect x="834" y="232" width="282" height="126" rx="10" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.5" filter="url(#shadow)"/>
-  <rect x="834" y="232" width="8" height="126" rx="4" fill="#DC2626"/>
-  <text x="854" y="255" class="t h3">Upstash Redis (Vercel KV)</text>
-  <text x="854" y="275" class="m code">car:&lt;slug&gt;   → JSON (TTL 30d)</text>
-  <text x="854" y="294" class="m code">rl:&lt;email&gt;   → INCR (TTL 24h)</text>
-  <text x="854" y="313" class="m code">rl:global    → INCR (TTL 24h)</text>
-  <text x="854" y="335" class="t muted">Free: 250 MB · 500k cmds/mo · No CC</text>
-  <text x="854" y="349" class="t muted">Simpan teks katalog saja (Zero PII)</text>
+  <rect x="832" y="224" width="284" height="122" rx="6" fill="#FAFAF8" stroke="#B91C1C" stroke-width="1.2"/>
+  <rect x="832" y="224" width="6" height="122" rx="2" fill="#B91C1C"/>
+  <text x="848" y="246" class="t h3">Upstash Redis (Vercel KV)</text>
+  <text x="848" y="266" class="m code">car:&lt;slug&gt;  → JSON (TTL 30d)</text>
+  <text x="848" y="284" class="m code">rl:u:&lt;hash&gt; → INCR (15/day)</text>
+  <text x="848" y="302" class="m code">rl:global   → INCR (200/day)</text>
+  <text x="848" y="324" class="m muted">Free: 250 MB · 500k cmds/mo · No CC</text>
+  <text x="848" y="338" class="m muted">Zero PII (email di-hash SHA-256)</text>
 
-  <!-- Gemini API -->
-  <rect x="834" y="376" width="282" height="134" rx="10" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5" filter="url(#shadow)"/>
-  <rect x="834" y="376" width="8" height="134" rx="4" fill="#7C3AED"/>
-  <text x="854" y="399" class="t h3">Google Gemini API</text>
-  <text x="854" y="419" class="t body">• Step 1: Gemini Flash (Vision ID)</text>
-  <text x="854" y="438" class="t body">• Step 2: Gemini + Google Search</text>
-  <text x="864" y="454" class="t muted">Grounding ke OLX, Mobil123, Oto,</text>
-  <text x="864" y="468" class="t muted">Carmudi, Carsome, portal spek ID</text>
-  <text x="854" y="492" class="m muted">Free Tier / Pay-as-you-go ready</text>
+  <!-- Gemini + Spec Light Fetch -->
+  <rect x="832" y="362" width="284" height="172" rx="6" fill="#FAFAF8" stroke="#111315" stroke-width="1.2"/>
+  <rect x="832" y="362" width="6" height="172" rx="2" fill="#111315"/>
+  <text x="848" y="384" class="t h3">Gemini API + Spec Fetcher</text>
+  <text x="848" y="404" class="t body">• Step 1: Gemini Flash (Vision ID)</text>
+  <text x="848" y="422" class="t body">• Step 2A: Gemini Search Grounding</text>
+  <text x="858" y="438" class="t muted">Harga bekas cash, rilis, status jual, pros/cons</text>
+  <text x="848" y="458" class="t body">• Step 2B: Light-Fetch (Oto/Carmudi)</text>
+  <text x="858" y="474" class="t muted">HTML/JSON-LD parse (cheerio, no Playwright)</text>
+  <text x="858" y="488" class="t muted">untuk fitur general: Safety, Comfort, Info</text>
+  <text x="848" y="518" class="m muted">Fallback mulus ke Search jika web berubah</text>
 
-  <!-- BOTTOM BAR: EXTERNAL MARKETPLACES (CLIENT-SIDE DEEP LINKS ONLY) -->
-  <rect x="28" y="556" width="1104" height="96" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
-  <text x="46" y="580" class="t zone" fill="#B45309">DIRECT CLIENT DEEP-LINKS (NO SCRAPING · NO ANTI-BOT / BAN RISK)</text>
-  <text x="46" y="600" class="t body">Saat user tap link di kartu hasil, browser/app di hape langsung buka query pencarian mobil yang terdeteksi (mis. "Mitsubishi Xpander Cross 2020"):</text>
-  <rect x="46" y="612" width="230" height="28" rx="6" fill="#FFFFFF" stroke="#FDE68A"/>
-  <text x="161" y="630" text-anchor="middle" class="t lbl" fill="#92400E">Facebook Marketplace Search</text>
-  <rect x="292" y="612" width="185" height="28" rx="6" fill="#FFFFFF" stroke="#FDE68A"/>
-  <text x="384.5" y="630" text-anchor="middle" class="t lbl" fill="#92400E">OLX Indonesia Search</text>
-  <rect x="493" y="612" width="185" height="28" rx="6" fill="#FFFFFF" stroke="#FDE68A"/>
-  <text x="585.5" y="630" text-anchor="middle" class="t lbl" fill="#92400E">Mobil123 Listings</text>
-  <rect x="694" y="612" width="185" height="28" rx="6" fill="#FFFFFF" stroke="#FDE68A"/>
-  <text x="786.5" y="630" text-anchor="middle" class="t lbl" fill="#92400E">Oto.com Specs &amp; OTR</text>
-  <rect x="895" y="612" width="218" height="28" rx="6" fill="#FFFFFF" stroke="#FDE68A"/>
-  <text x="1004" y="630" text-anchor="middle" class="t lbl" fill="#92400E">Google Review / Full Profile</text>
+  <!-- BOTTOM BAR: DIRECT DEEP LINKS -->
+  <rect x="28" y="574" width="1104" height="98" rx="10" fill="#14171B"/>
+  <text x="48" y="598" class="m tag" fill="#D9F950">DIRECT CLIENT DEEP-LINKS · NO SCRAPING MARKETPLACE · ZERO ACCOUNT BAN RISK</text>
+  <text x="48" y="618" class="t body" fill="#CBD5E1">1-tap dari detail sheet langsung buka pencarian listing aktual di perangkat user (mis. "Mitsubishi Xpander Cross 2020"):</text>
+
+  <rect x="48" y="630" width="228" height="28" rx="4" fill="#272C33" stroke="#3F4650"/>
+  <text x="162" y="648" text-anchor="middle" class="t tag" fill="#FFFFFF">Facebook Marketplace Search ↗</text>
+  <rect x="290" y="630" width="184" height="28" rx="4" fill="#272C33" stroke="#3F4650"/>
+  <text x="382" y="648" text-anchor="middle" class="t tag" fill="#FFFFFF">OLX Indonesia ↗</text>
+  <rect x="488" y="630" width="184" height="28" rx="4" fill="#272C33" stroke="#3F4650"/>
+  <text x="580" y="648" text-anchor="middle" class="t tag" fill="#FFFFFF">Mobil123 Listings ↗</text>
+  <rect x="686" y="630" width="184" height="28" rx="4" fill="#272C33" stroke="#3F4650"/>
+  <text x="778" y="648" text-anchor="middle" class="t tag" fill="#FFFFFF">Oto.com Specs &amp; OTR ↗</text>
+  <rect x="884" y="630" width="228" height="28" rx="4" fill="#272C33" stroke="#3F4650"/>
+  <text x="998" y="648" text-anchor="middle" class="t tag" fill="#FFFFFF">Google Review / Full Profile ↗</text>
 
   <!-- ARROWS -->
-  <!-- PWA <-> API (CORS + Bearer) -->
-  <line x1="302" y1="196" x2="392" y2="196" stroke="#0284C7" stroke-width="2" marker-end="url(#arr-blue)"/>
-  <line x1="392" y1="224" x2="302" y2="224" stroke="#0284C7" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-blue)"/>
-  <rect x="313" y="177" width="68" height="16" rx="4" fill="#F8FAFC"/>
-  <text x="347" y="189" text-anchor="middle" class="m muted" fill="#0369A1">HTTPS+JWT</text>
-  <rect x="313" y="229" width="68" height="16" rx="4" fill="#F8FAFC"/>
-  <text x="347" y="241" text-anchor="middle" class="m muted" fill="#0369A1">JSON Card</text>
+  <!-- PWA <-> API -->
+  <line x1="330" y1="200" x2="384" y2="200" stroke="#111315" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="384" y1="226" x2="330" y2="226" stroke="#111315" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+  <text x="357" y="192" text-anchor="middle" class="m muted">JWT</text>
+  <text x="357" y="242" text-anchor="middle" class="m muted">JSON</text>
 
   <!-- API -> Google JWKS -->
-  <path d="M 742 184 L 832 184" stroke="#059669" stroke-width="2" marker-end="url(#arr-emerald)"/>
-  <rect x="752" y="166" width="70" height="15" rx="4" fill="#F8FAFC"/>
-  <text x="787" y="177" text-anchor="middle" class="m muted" fill="#047857">Verify JWT</text>
+  <line x1="760" y1="168" x2="830" y2="168" stroke="#0F766E" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <text x="795" y="160" text-anchor="middle" class="m muted" fill="#0F766E">JWKS</text>
 
   <!-- API <-> Redis -->
-  <path d="M 742 295 L 832 295" stroke="#DC2626" stroke-width="2" marker-end="url(#arr-red)"/>
-  <path d="M 832 315 L 742 315" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
-  <rect x="750" y="276" width="74" height="15" rx="4" fill="#F8FAFC"/>
-  <text x="787" y="287" text-anchor="middle" class="m muted" fill="#B91C1C">REST / KV</text>
+  <line x1="760" y1="278" x2="830" y2="278" stroke="#B91C1C" stroke-width="2" marker-end="url(#arr-red)"/>
+  <line x1="830" y1="298" x2="760" y2="298" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
+  <text x="795" y="270" text-anchor="middle" class="m muted" fill="#B91C1C">REST</text>
 
-  <!-- API <-> Gemini -->
-  <path d="M 742 415 L 832 415" stroke="#7C3AED" stroke-width="2" marker-end="url(#arr-violet)"/>
-  <path d="M 832 438 L 742 438" stroke="#7C3AED" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-violet)"/>
-  <rect x="750" y="396" width="74" height="15" rx="4" fill="#F8FAFC"/>
-  <text x="787" y="407" text-anchor="middle" class="m muted" fill="#6D28D9">Vision/Src</text>
+  <!-- API <-> Gemini/Specs -->
+  <line x1="760" y1="430" x2="830" y2="430" stroke="#111315" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="830" y1="452" x2="760" y2="452" stroke="#111315" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+  <text x="795" y="422" text-anchor="middle" class="m muted">AI+Spec</text>
 
-  <!-- PWA -> Bottom Marketplace Deep Links -->
-  <path d="M 173 528 L 173 554" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
-  <text x="183" y="546" class="t muted" fill="#B45309">1-Tap External Open</text>
+  <!-- PWA -> Deep Links -->
+  <line x1="179" y1="550" x2="179" y2="572" stroke="#B45309" stroke-width="2" marker-end="url(#arr-amber)"/>
 </svg>

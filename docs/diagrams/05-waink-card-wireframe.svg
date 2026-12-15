@@ -1,162 +1,208 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620" role="img" aria-label="WAiNK PWA Mobile Result Card Wireframe and API Contract Mapping">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690" role="img" aria-label="WAiNK Anti-Slop Multi-Car AR HUD and Full Detail Card Wireframe">
   <defs>
     <style>
       .t { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
       .m { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-      .title { font-size: 20px; font-weight: 700; fill: #0F172A; }
-      .sub { font-size: 12.5px; fill: #475569; }
-      .h2 { font-size: 16px; font-weight: 800; fill: #0F172A; }
-      .h3 { font-size: 13px; font-weight: 700; fill: #0F172A; }
-      .body { font-size: 11px; fill: #334155; }
-      .muted { font-size: 10px; fill: #64748B; }
-      .pill { font-size: 9.5px; font-weight: 700; }
-      .price { font-size: 18px; font-weight: 800; fill: #047857; }
-      .code { font-size: 10.5px; fill: #1E293B; }
+      .title { font-size: 20px; font-weight: 800; fill: #111315; letter-spacing: -0.02em; }
+      .sub { font-size: 12.5px; fill: #525866; }
+      .tag { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; }
+      .h2 { font-size: 16px; font-weight: 800; fill: #F4F5F7; letter-spacing: -0.01em; }
+      .h3 { font-size: 12.5px; font-weight: 700; fill: #F4F5F7; }
+      .body { font-size: 10.8px; fill: #CBD5E1; }
+      .muted { font-size: 9.8px; fill: #94A3B8; }
+      .price { font-size: 18px; font-weight: 800; fill: #D9F950; }
+      .cap { font-size: 11px; font-weight: 700; fill: #111315; }
     </style>
-    <filter id="sh" x="-5%" y="-5%" width="110%" height="115%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.10"/>
-    </filter>
+    <marker id="a-lime" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#111315"/>
+    </marker>
   </defs>
 
-  <rect width="1160" height="620" rx="16" fill="#F8FAFC"/>
-  <rect x="1" y="1" width="1158" height="618" rx="15" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Ground -->
+  <rect width="1200" height="690" rx="12" fill="#FAFAF8"/>
+  <rect x="1" y="1" width="1198" height="688" rx="11" fill="none" stroke="#E4E6E8" stroke-width="1.5"/>
 
-  <!-- Header -->
-  <text x="32" y="40" class="t title">5. Mobile PWA Result Card Wireframe &amp; Response Mapping</text>
-  <text x="32" y="60" class="t sub">Contoh Tampilan Kartu WAiNK di Layar Hape (Success State vs Unknown State) + Mapping ke JSON Contract</text>
+  <text x="32" y="40" class="t title">05 · Mobile AR HUD → Full Detail View (Anti-Slop Rangefinder Aesthetic)</text>
+  <text x="32" y="60" class="t sub">Multi-Car Detection (1 Active Focus = 1 API Call) · Live AR hanya tampilkan Summary Ringkas · Tap Detail → Replace Kamera dengan Full Card</text>
 
-  <!-- PHONE 1: SUCCESS STATE -->
-  <rect x="36" y="84" width="356" height="512" rx="28" fill="#0F172A" filter="url(#sh)"/>
-  <rect x="46" y="94" width="336" height="492" rx="20" fill="#FFFFFF"/>
+  <!-- SCREEN LABELS -->
+  <text x="172" y="92" text-anchor="middle" class="t cap">A. AUTH GATE (BUKA APP 1x)</text>
+  <text x="580" y="92" text-anchor="middle" class="t cap">B. LIVE AR VIEWFINDER (MULTI-CAR + SUMMARY)</text>
+  <text x="1004" y="92" text-anchor="middle" class="t cap">C. FULL DETAIL CARD (KAMERA PAUSED)</text>
 
-  <!-- Top Bar inside phone -->
-  <rect x="46" y="94" width="336" height="44" rx="20" fill="#1E1B4B"/>
-  <rect x="46" y="118" width="336" height="20" fill="#1E1B4B"/>
-  <text x="64" y="121" class="t h3" fill="#FFFFFF">WAiNK ID</text>
-  <rect x="268" y="106" width="98" height="22" rx="11" fill="#10B981"/>
-  <text x="317" y="120" text-anchor="middle" class="t pill" fill="#FFFFFF">HIGH · 92% · CACHE</text>
+  <!-- ========================================================= -->
+  <!-- PHONE A: AUTH GATE (x=36..308, w=272, y=104..660, h=556) -->
+  <!-- ========================================================= -->
+  <rect x="36" y="104" width="272" height="556" rx="28" fill="#1F242B"/>
+  <rect x="44" y="112" width="256" height="540" rx="22" fill="#0B0D0F"/>
 
-  <!-- Identity Block -->
-  <text x="64" y="164" class="t h2">Mitsubishi Xpander Cross</text>
-  <text x="64" y="180" class="t body">Gen 1 Pre-Facelift · <tspan font-weight="700">2019 – 2022</tspan> · Low SUV (7-Seater)</text>
-  <text x="64" y="194" class="t muted">Visual cue: overfender hitam, roof rail, gril Dynamic Shield tebal</text>
+  <text x="64" y="134" class="m muted">19:20</text>
+  <text x="278" y="134" text-anchor="end" class="m muted">5G · 94%</text>
 
-  <!-- Price Box -->
-  <rect x="62" y="206" width="304" height="102" rx="10" fill="#ECFDF5" stroke="#A7F3D0"/>
-  <text x="74" y="224" class="t pill" fill="#047857">PASARAN BEKAS RATA-RATA (CASH ID)</text>
-  <text x="74" y="246" class="t price">Rp 195 jt – Rp 245 jt</text>
-  <text x="74" y="264" class="t body">• MT (2019–2021): Rp 195–218 jt</text>
-  <text x="74" y="279" class="t body">• AT / Premium Package: Rp 215–245 jt</text>
-  <line x1="74" y1="288" x2="354" y2="288" stroke="#A7F3D0"/>
-  <text x="74" y="301" class="t muted">Rilis baru: ~Rp 267–286 jt · Status: <tspan font-weight="700" fill="#047857">Masih Dijual (Facelift ~Rp 325 jt)</tspan></text>
+  <!-- Minimal Reticle Mark -->
+  <g transform="translate(132, 200)">
+    <path d="M 0 18 L 0 0 L 18 0 M 62 0 L 80 0 L 80 18 M 80 62 L 80 80 L 62 80 M 18 80 L 0 80 L 0 62" fill="none" stroke="#D9F950" stroke-width="2.5"/>
+    <circle cx="40" cy="40" r="5" fill="#D9F950"/>
+    <line x1="26" y1="40" x2="54" y2="40" stroke="#D9F950" stroke-width="1.2" opacity="0.7"/>
+    <line x1="40" y1="26" x2="40" y2="54" stroke="#D9F950" stroke-width="1.2" opacity="0.7"/>
+  </g>
 
-  <!-- Specs Chips -->
-  <text x="64" y="326" class="t pill" fill="#475569">SPEK INTI</text>
-  <rect x="62" y="333" width="84" height="22" rx="6" fill="#F1F5F9"/>
-  <text x="104" y="348" text-anchor="middle" class="t body">1.5L Bensin</text>
-  <rect x="152" y="333" width="66" height="22" rx="6" fill="#F1F5F9"/>
-  <text x="185" y="348" text-anchor="middle" class="t body">MT / AT</text>
-  <rect x="224" y="333" width="66" height="22" rx="6" fill="#F1F5F9"/>
-  <text x="257" y="348" text-anchor="middle" class="t body">7 Kursi</text>
-  <rect x="296" y="333" width="70" height="22" rx="6" fill="#F1F5F9"/>
-  <text x="331" y="348" text-anchor="middle" class="t body">~12–15 km/L</text>
+  <text x="172" y="316" text-anchor="middle" class="t h2" font-size="20">WAiNK ID</text>
+  <text x="172" y="338" text-anchor="middle" class="t body">Arahkan kamera ke mobil.</text>
+  <text x="172" y="354" text-anchor="middle" class="t body">Cek harga bekas, rilis &amp; fiturnya.</text>
 
-  <!-- Key Features -->
-  <text x="64" y="374" class="t pill" fill="#475569">HIGHLIGHT FITUR (TERGANTUNG VARIAN)</text>
-  <rect x="62" y="381" width="94" height="22" rx="6" fill="#EEF2FF" stroke="#C7D2FE"/>
-  <text x="109" y="396" text-anchor="middle" class="t pill" fill="#4338CA">Cruise Control</text>
-  <rect x="162" y="381" width="102" height="22" rx="6" fill="#EEF2FF" stroke="#C7D2FE"/>
-  <text x="213" y="396" text-anchor="middle" class="t pill" fill="#4338CA">LED Headlamp</text>
-  <rect x="270" y="381" width="96" height="22" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
-  <text x="318" y="396" text-anchor="middle" class="t pill" fill="#64748B">No ADAS (Gen 1)</text>
+  <!-- High-Contrast Solid Button (48px) -->
+  <rect x="64" y="412" width="216" height="48" rx="8" fill="#F4F5F7"/>
+  <text x="172" y="441" text-anchor="middle" class="t" font-size="12.5" font-weight="700" fill="#0B0D0F">G   Lanjut dengan Google</text>
+
+  <!-- Privacy Footer -->
+  <line x1="64" y1="510" x2="280" y2="510" stroke="#272C33"/>
+  <text x="172" y="534" text-anchor="middle" class="m tag" fill="#94A3B8">STATELESS · UU PDP</text>
+  <text x="172" y="554" text-anchor="middle" class="t muted">Login 1x di awal → langsung buka kamera.</text>
+  <text x="172" y="570" text-anchor="middle" class="t muted">Foto tidak disimpan · Tanpa baca pelat.</text>
+  <text x="172" y="594" text-anchor="middle" class="m muted">Kuota: 15 scan / hari</text>
+
+  <!-- Arrow A -> B -->
+  <line x1="316" y1="380" x2="398" y2="380" stroke="#111315" stroke-width="2" marker-end="url(#a-lime)"/>
+  <text x="357" y="370" text-anchor="middle" class="m tag" fill="#111315">AUTH OK</text>
+
+  <!-- ========================================================= -->
+  <!-- PHONE B: FULL-BLEED LIVE AR VIEWFINDER (x=408..752, w=344)-->
+  <!-- ========================================================= -->
+  <rect x="408" y="104" width="344" height="556" rx="28" fill="#1F242B"/>
+  <rect x="416" y="112" width="328" height="540" rx="22" fill="#171D24"/>
+
+  <!-- Full-bleed Street Camera Scene (Asphalt + Horizon) -->
+  <polygon points="416,440 744,440 744,652 416,652" fill="#101419"/>
+  <line x1="416" y1="440" x2="744" y2="440" stroke="#2C3540" stroke-width="1"/>
+
+  <!-- Car #2 (Secondary Background Car - Detected Locally, 0 API Call) -->
+  <path d="M 426 426 L 434 402 L 456 390 L 502 390 L 516 406 L 520 432 L 426 432 Z" fill="#232B35" stroke="#475569" stroke-width="1"/>
+  <rect x="422" y="384" width="102" height="54" fill="none" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <rect x="422" y="366" width="84" height="16" rx="2" fill="#0B0D0F" fill-opacity="0.8"/>
+  <text x="464" y="378" text-anchor="middle" class="m" font-size="8.5" fill="#CBD5E1">TAP TO SCAN</text>
+
+  <!-- Car #1 (Primary Target Car near Center Reticle - LOCKED) -->
+  <path d="M 526 446 L 542 406 L 584 384 L 678 384 L 714 410 L 730 430 L 730 458 L 526 458 Z" fill="#2D3845" stroke="#64748B" stroke-width="1.3"/>
+  <polygon points="590,392 668,392 696,412 560,412" fill="#1B232C"/>
+  <circle cx="570" cy="458" r="18" fill="#0B0D0F" stroke="#64748B" stroke-width="2"/>
+  <circle cx="690" cy="458" r="18" fill="#0B0D0F" stroke="#64748B" stroke-width="2"/>
+
+  <!-- Top Minimal HUD Controls -->
+  <rect x="432" y="128" width="96" height="24" rx="4" fill="#0B0D0F" fill-opacity="0.85" stroke="#272C33"/>
+  <circle cx="444" cy="140" r="3.5" fill="#D9F950"/>
+  <text x="454" y="144" class="m tag" fill="#F4F5F7">AR LIVE</text>
+
+  <rect x="540" y="128" width="96" height="24" rx="4" fill="#0B0D0F" fill-opacity="0.85" stroke="#272C33"/>
+  <text x="588" y="144" text-anchor="middle" class="m tag" fill="#94A3B8">2 CARS SEEN</text>
+
+  <rect x="644" y="128" width="84" height="24" rx="4" fill="#0B0D0F" fill-opacity="0.85" stroke="#272C33"/>
+  <text x="686" y="144" text-anchor="middle" class="m tag" fill="#CBD5E1">14/15</text>
+
+  <!-- Active Target Bounding Box Reticle (Signal Lime) -->
+  <rect x="516" y="370" width="222" height="114" fill="none" stroke="#D9F950" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+  <path d="M 516 388 L 516 370 L 534 370 M 720 370 L 738 370 L 738 388 M 738 466 L 738 484 L 720 484 M 534 484 L 516 484 L 516 466" fill="none" stroke="#D9F950" stroke-width="2.5"/>
+
+  <!-- Center Crosshair -->
+  <line x1="620" y1="427" x2="634" y2="427" stroke="#D9F950" stroke-width="1.2" opacity="0.8"/>
+  <line x1="627" y1="420" x2="627" y2="434" stroke="#D9F950" stroke-width="1.2" opacity="0.8"/>
+
+  <!-- Callout Line to Compact AR Summary Card -->
+  <polyline points="627,370 627,312" fill="none" stroke="#D9F950" stroke-width="1.6"/>
+  <circle cx="627" cy="370" r="3.5" fill="#D9F950"/>
+
+  <!-- COMPACT FLOATING AR SUMMARY CARD (THE ONLY CARD ON LIVE CAMERA!) -->
+  <rect x="436" y="182" width="288" height="130" rx="10" fill="#0B0D0F" fill-opacity="0.90" stroke="#D9F950" stroke-width="1.5"/>
+  <text x="452" y="203" class="m tag" fill="#D9F950">LOCKED · 92% · CACHE (1.8s)</text>
+  <rect x="646" y="191" width="66" height="18" rx="3" fill="#14532D"/>
+  <text x="679" y="203" text-anchor="middle" class="m" font-size="8.5" font-weight="700" fill="#86EFAC">SOLD NEW</text>
+
+  <text x="452" y="226" class="t h2">Mitsubishi Xpander Cross</text>
+  <text x="452" y="243" class="t muted">Gen 1 · 2019–2022 · Low SUV · 7 Kursi</text>
+  <text x="452" y="266" class="t price">Rp 195 – 245 jt <tspan class="t muted" font-weight="500">bekas</tspan></text>
+
+  <!-- Tap-for-Detail Action Bar inside Summary Card (>=40px touch zone) -->
+  <rect x="450" y="276" width="260" height="28" rx="6" fill="#D9F950"/>
+  <text x="580" y="294" text-anchor="middle" class="t" font-size="11.5" font-weight="800" fill="#0B0D0F">Tap untuk Detail Lengkap &amp; Fitur →</text>
+
+  <!-- Minimal Floating Bottom Camera Controls (No Clutter Sheet!) -->
+  <rect x="444" y="576" width="84" height="44" rx="8" fill="#0B0D0F" fill-opacity="0.82" stroke="#272C33"/>
+  <text x="486" y="602" text-anchor="middle" class="t body" font-weight="600">History</text>
+
+  <!-- Manual Shutter Override -->
+  <circle cx="580" cy="598" r="26" fill="none" stroke="#F4F5F7" stroke-width="2.5"/>
+  <circle cx="580" cy="598" r="20" fill="#F4F5F7"/>
+
+  <rect x="632" y="576" width="84" height="44" rx="8" fill="#0B0D0F" fill-opacity="0.82" stroke="#272C33"/>
+  <text x="674" y="602" text-anchor="middle" class="t body" font-weight="600">Pause</text>
+
+  <text x="580" y="640" text-anchor="middle" class="m muted">Auto-lock 1 fokus tengah · Tap kotak lain untuk pindah target</text>
+
+  <!-- Arrow B -> C -->
+  <line x1="760" y1="290" x2="824" y2="290" stroke="#111315" stroke-width="2" marker-end="url(#a-lime)"/>
+  <text x="792" y="276" text-anchor="middle" class="m tag" fill="#111315">TAP CARD</text>
+  <text x="792" y="306" text-anchor="middle" class="m muted">replace cam</text>
+
+  <!-- ========================================================= -->
+  <!-- PHONE C: FULL DETAIL VIEW REPLACING CAMERA (x=834..1174)  -->
+  <!-- ========================================================= -->
+  <rect x="834" y="104" width="340" height="556" rx="28" fill="#1F242B"/>
+  <rect x="842" y="112" width="324" height="540" rx="22" fill="#0B0D0F"/>
+
+  <!-- Top Back-to-Camera Bar (44px) -->
+  <rect x="854" y="124" width="136" height="34" rx="6" fill="#1B2028" stroke="#3F4650"/>
+  <text x="922" y="145" text-anchor="middle" class="t" font-size="11.5" font-weight="700" fill="#F4F5F7">← Kembali ke AR</text>
+  <rect x="1054" y="124" width="98" height="34" rx="6" fill="#14171B" stroke="#272C33"/>
+  <text x="1103" y="145" text-anchor="middle" class="m tag" fill="#D9F950">↻ REFRESH</text>
+
+  <!-- Car Identity -->
+  <text x="858" y="182" class="t h2">Mitsubishi Xpander Cross</text>
+  <text x="858" y="198" class="t muted">Gen 1 (2019–2022) · 1.5L Bensin · 7 Kursi · ~13 km/L</text>
+
+  <!-- Price & Variant Card -->
+  <rect x="856" y="210" width="296" height="84" rx="8" fill="#14171B" stroke="#272C33"/>
+  <text x="868" y="227" class="m tag" fill="#94A3B8">PASARAN BEKAS (CASH ID) · DES 2026</text>
+  <text x="868" y="250" class="t price">Rp 195 jt – Rp 245 jt</text>
+  <text x="868" y="268" class="t body">MT: 195–218 jt · AT Premium: 215–245 jt</text>
+  <text x="868" y="284" class="t muted">Rilis baru: 267–286 jt · <tspan fill="#86EFAC">Masih dijual (Facelift ~325 jt)</tspan></text>
+
+  <!-- GENERAL FEATURES GROUPED (3 CATEGORIES) -->
+  <text x="858" y="314" class="m tag" fill="#D9F950">FITUR GENERAL (STANDARD · TRIM · TIDAK ADA)</text>
+
+  <rect x="856" y="322" width="296" height="50" rx="6" fill="#14171B" stroke="#272C33"/>
+  <text x="868" y="338" class="m tag" fill="#94A3B8">SAFETY &amp; ADAS</text>
+  <text x="868" y="354" class="t body">✓ Dual Airbags, ABS/EBD, ASC, HSA</text>
+  <text x="868" y="366" class="t muted">✕ ADAS / 360° Cam (hanya di Facelift 2022+)</text>
+
+  <rect x="856" y="378" width="296" height="50" rx="6" fill="#14171B" stroke="#272C33"/>
+  <text x="868" y="394" class="m tag" fill="#94A3B8">COMFORT &amp; CONVENIENCE</text>
+  <text x="868" y="410" class="t body">✓ Keyless Push Start, Cruise Control, Rear AC</text>
+  <text x="868" y="422" class="t muted">◐ Jok Kulit (Premium) · ✕ Power Backdoor / Sunroof</text>
+
+  <rect x="856" y="434" width="296" height="42" rx="6" fill="#14171B" stroke="#272C33"/>
+  <text x="868" y="450" class="m tag" fill="#94A3B8">INFOTAINMENT &amp; LIGHTING</text>
+  <text x="868" y="466" class="t body">✓ 7" Touchscreen (CarPlay/AA), Full LED Headlamp</text>
 
   <!-- Pros & Cons -->
-  <rect x="62" y="413" width="148" height="58" rx="8" fill="#F0FDF4" stroke="#BBF7D0"/>
-  <text x="72" y="428" class="t pill" fill="#15803D">PROS</text>
-  <text x="72" y="444" class="t body">+ Suspensi empuk</text>
-  <text x="72" y="459" class="t body">+ Ground clearance tinggi</text>
+  <rect x="856" y="484" width="144" height="54" rx="6" fill="#14171B" stroke="#14532D"/>
+  <text x="866" y="500" class="m tag" fill="#86EFAC">PROS</text>
+  <text x="866" y="515" class="t muted" fill="#CBD5E1">+ Suspensi empuk</text>
+  <text x="866" y="529" class="t muted" fill="#CBD5E1">+ Ground clearance tinggi</text>
 
-  <rect x="218" y="413" width="148" height="58" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
-  <text x="228" y="428" class="t pill" fill="#B91C1C">CONS</text>
-  <text x="228" y="444" class="t body">- Tarikan atas santai</text>
-  <text x="228" y="459" class="t body">- Rem belakang tromol</text>
+  <rect x="1008" y="484" width="144" height="54" rx="6" fill="#14171B" stroke="#7F1D1D"/>
+  <text x="1018" y="500" class="m tag" fill="#FCA5A5">CONS</text>
+  <text x="1018" y="515" class="t muted" fill="#CBD5E1">- Tarikan atas santai</text>
+  <text x="1018" y="529" class="t muted" fill="#CBD5E1">- Rem belakang tromol</text>
 
-  <!-- Quick Links -->
-  <text x="64" y="489" class="t pill" fill="#475569">CEK HARGA &amp; LISTING ASLI (1-TAP)</text>
-  <rect x="62" y="497" width="148" height="28" rx="7" fill="#1877F2"/>
-  <text x="136" y="515" text-anchor="middle" class="t pill" fill="#FFFFFF">FB Marketplace</text>
-  <rect x="218" y="497" width="70" height="28" rx="7" fill="#0F172A"/>
-  <text x="253" y="515" text-anchor="middle" class="t pill" fill="#FFFFFF">OLX</text>
-  <rect x="294" y="497" width="72" height="28" rx="7" fill="#D97706"/>
-  <text x="330" y="515" text-anchor="middle" class="t pill" fill="#FFFFFF">Mobil123</text>
+  <!-- 1-Tap Deep Links (44px+ touch targets) -->
+  <text x="858" y="556" class="m tag" fill="#94A3B8">CEK LISTING REAL &amp; PROFIL LENGKAP</text>
+  <rect x="856" y="564" width="144" height="44" rx="8" fill="#1877F2"/>
+  <text x="928" y="591" text-anchor="middle" class="t" font-size="11.5" font-weight="700" fill="#FFFFFF">FB Marketplace ↗</text>
+  <rect x="1008" y="564" width="68" height="44" rx="8" fill="#1B2028" stroke="#3F4650"/>
+  <text x="1042" y="591" text-anchor="middle" class="t" font-size="11" font-weight="700" fill="#F4F5F7">OLX ↗</text>
+  <rect x="1084" y="564" width="68" height="44" rx="8" fill="#1B2028" stroke="#3F4650"/>
+  <text x="1118" y="591" text-anchor="middle" class="t" font-size="11" font-weight="700" fill="#F4F5F7">M123 ↗</text>
 
-  <!-- Bottom Meta & Refresh -->
-  <text x="64" y="548" class="t muted">Data: 15 Des 2026 · Oto.com / Specs ↗</text>
-  <rect x="258" y="534" width="108" height="24" rx="6" fill="#FFFFFF" stroke="#94A3B8"/>
-  <text x="312" y="550" text-anchor="middle" class="t pill" fill="#334155">↻ Refresh Harga</text>
-
-  <!-- Scan Again CTA -->
-  <rect x="62" y="564" width="304" height="14" rx="4" fill="#EEF2FF"/>
-  <text x="214" y="574" text-anchor="middle" class="t pill" fill="#4338CA">📷 Scan Mobil Lain · Riwayat Tersimpan Lokal</text>
-
-  <!-- MIDDLE: UNKNOWN STATE PHONE -->
-  <rect x="424" y="84" width="276" height="252" rx="22" fill="#0F172A" filter="url(#sh)"/>
-  <rect x="432" y="92" width="260" height="236" rx="16" fill="#FFFFFF"/>
-  <rect x="432" y="92" width="260" height="36" rx="16" fill="#991B1B"/>
-  <rect x="432" y="112" width="260" height="16" fill="#991B1B"/>
-  <text x="448" y="114" class="t pill" fill="#FFFFFF">FALLBACK · UNKNOWN STATE</text>
-  <circle cx="562" cy="170" r="26" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
-  <text x="562" y="177" text-anchor="middle" class="t title" fill="#DC2626">?</text>
-  <text x="562" y="216" text-anchor="middle" class="t h3">Mobil Tidak Dikenali</text>
-  <text x="562" y="234" text-anchor="middle" class="t body">Foto terlalu gelap / jarak terlalu jauh</text>
-  <text x="562" y="250" text-anchor="middle" class="t body">atau objek bukan mobil.</text>
-  <text x="562" y="270" text-anchor="middle" class="t muted">Coba ambil sudut depan-serong / belakang</text>
-  <rect x="466" y="284" width="192" height="30" rx="8" fill="#4F46E5"/>
-  <text x="562" y="303" text-anchor="middle" class="t pill" fill="#FFFFFF">Jepret Ulang</text>
-
-  <!-- MIDDLE BOTTOM: QUICK-LINK QUERY TEMPLATES -->
-  <rect x="424" y="354" width="276" height="242" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
-  <text x="440" y="378" class="t pill" fill="#B45309">DEEP-LINK TEMPLATES (NO SCRAPING)</text>
-  <text x="440" y="398" class="t body">Query dibentuk dari <tspan class="m code">make + model + yearMid</tspan>:</text>
-  <text x="440" y="422" class="t pill" fill="#1877F2">Facebook Marketplace:</text>
-  <text x="440" y="437" class="m code">facebook.com/marketplace/search/?query={q}</text>
-  <text x="440" y="462" class="t pill" fill="#0F172A">OLX Indonesia:</text>
-  <text x="440" y="477" class="m code">olx.co.id/items/q-{slug-query}</text>
-  <text x="440" y="502" class="t pill" fill="#D97706">Mobil123:</text>
-  <text x="440" y="517" class="m code">mobil123.com/mobil-dijual/indonesia?keyword={q}</text>
-  <text x="440" y="542" class="t pill" fill="#0369A1">Oto.com / Profil Lengkap:</text>
-  <text x="440" y="557" class="m code">google.com/search?q=site:oto.com+{q}</text>
-  <text x="440" y="582" class="t muted">0% risiko ban akun · selalu tampilkan listing real</text>
-
-  <!-- RIGHT: JSON PAYLOAD CONTRACT -->
-  <rect x="724" y="84" width="408" height="512" rx="12" fill="#0F172A"/>
-  <rect x="724" y="84" width="408" height="34" rx="12" fill="#1E293B"/>
-  <rect x="724" y="104" width="408" height="14" fill="#1E293B"/>
-  <text x="742" y="106" class="m pill" fill="#38BDF8">POST /api/scan — 200 OK RESPONSE CONTRACT</text>
-
-  <text x="742" y="140" class="m code" fill="#E2E8F0">{</text>
-  <text x="756" y="158" class="m code" fill="#93C5FD">"status"<tspan fill="#E2E8F0">: </tspan><tspan fill="#86EFAC">"FOUND"</tspan><tspan fill="#E2E8F0">, </tspan><tspan fill="#64748B">// or "UNKNOWN"</tspan></text>
-  <text x="756" y="176" class="m code" fill="#93C5FD">"source"<tspan fill="#E2E8F0">: </tspan><tspan fill="#86EFAC">"cache"</tspan><tspan fill="#E2E8F0">, </tspan><tspan fill="#64748B">// or "fresh"</tspan></text>
-  <text x="756" y="194" class="m code" fill="#93C5FD">"slug"<tspan fill="#E2E8F0">: </tspan><tspan fill="#86EFAC">"mitsubishi-xpander-cross-2019-2022"</tspan><tspan fill="#E2E8F0">,</tspan></text>
-  <text x="756" y="212" class="m code" fill="#93C5FD">"identity"<tspan fill="#E2E8F0">: {</tspan></text>
-  <text x="772" y="230" class="m code" fill="#CBD5E1">"make": "Mitsubishi", "model": "Xpander Cross",</text>
-  <text x="772" y="248" class="m code" fill="#CBD5E1">"generation": "Gen 1 Pre-Facelift",</text>
-  <text x="772" y="266" class="m code" fill="#CBD5E1">"yearRange": "2019-2022", "confidence": 0.92,</text>
-  <text x="772" y="284" class="m code" fill="#CBD5E1">"visualCue": "overfender hitam, roof rail..."</text>
-  <text x="756" y="302" class="m code" fill="#E2E8F0">},</text>
-  <text x="756" y="320" class="m code" fill="#93C5FD">"pricingIdr"<tspan fill="#E2E8F0">: {</tspan></text>
-  <text x="772" y="338" class="m code" fill="#CBD5E1">"usedMin": 195000000, "usedMax": 245000000,</text>
-  <text x="772" y="356" class="m code" fill="#CBD5E1">"variants": [{ "label": "AT Premium", ... }],</text>
-  <text x="772" y="374" class="m code" fill="#CBD5E1">"launchNewRange": "267jt - 286jt",</text>
-  <text x="772" y="392" class="m code" fill="#CBD5E1">"stillSoldNew": true, "currentNewOtr": "~325jt"</text>
-  <text x="756" y="410" class="m code" fill="#E2E8F0">},</text>
-  <text x="756" y="428" class="m code" fill="#93C5FD">"specs"<tspan fill="#E2E8F0">: { </tspan><tspan fill="#CBD5E1">"engine": "1.5L 4-cyl", "fuel": "Bensin",</tspan></text>
-  <text x="772" y="446" class="m code" fill="#CBD5E1">"seats": 7, "fuelEconomy": "12-15 km/L" </text>
-  <text x="756" y="464" class="m code" fill="#E2E8F0">},</text>
-  <text x="756" y="482" class="m code" fill="#93C5FD">"features"<tspan fill="#E2E8F0">: [{ </tspan><tspan fill="#CBD5E1">"name": "ADAS", "status": "trim_only"</tspan><tspan fill="#E2E8F0"> }],</tspan></text>
-  <text x="756" y="500" class="m code" fill="#93C5FD">"pros"<tspan fill="#E2E8F0">: [...], </tspan><tspan fill="#93C5FD">"cons"</tspan><tspan fill="#E2E8F0">: [...],</tspan></text>
-  <text x="756" y="518" class="m code" fill="#93C5FD">"quickLinks"<tspan fill="#E2E8F0">: { </tspan><tspan fill="#CBD5E1">"fbMarketplace", "olx", "mobil123", "oto"</tspan><tspan fill="#E2E8F0"> },</tspan></text>
-  <text x="756" y="536" class="m code" fill="#93C5FD">"updatedAt"<tspan fill="#E2E8F0">: </tspan><tspan fill="#86EFAC">"2026-12-15T11:55:00Z"</tspan><tspan fill="#E2E8F0">,</tspan></text>
-  <text x="756" y="554" class="m code" fill="#93C5FD">"quotaRemaining"<tspan fill="#E2E8F0">: </tspan><tspan fill="#FDE047">14</tspan></text>
-  <text x="742" y="572" class="m code" fill="#E2E8F0">}</text>
+  <rect x="856" y="614" width="296" height="28" rx="6" fill="#14171B" stroke="#272C33"/>
+  <text x="1004" y="632" text-anchor="middle" class="t muted" fill="#CBD5E1">Oto.com Specs &amp; Google Review ↗ · Kamera paused (hemat baterai)</text>
 </svg>
