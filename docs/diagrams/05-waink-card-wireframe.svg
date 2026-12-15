@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620" role="img" aria-label="WAiNK PWA Mobile Result Card Wireframe and API Contract Mapping">
+  <defs>
+    <style>
+      .t { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .m { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .sub { font-size: 12.5px; fill: #475569; }
+      .h2 { font-size: 16px; font-weight: 800; fill: #0F172A; }
+      .h3 { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .body { font-size: 11px; fill: #334155; }
+      .muted { font-size: 10px; fill: #64748B; }
+      .pill { font-size: 9.5px; font-weight: 700; }
+      .price { font-size: 18px; font-weight: 800; fill: #047857; }
+      .code { font-size: 10.5px; fill: #1E293B; }
+    </style>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="1160" height="620" rx="16" fill="#F8FAFC"/>
+  <rect x="1" y="1" width="1158" height="618" rx="15" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="40" class="t title">5. Mobile PWA Result Card Wireframe &amp; Response Mapping</text>
+  <text x="32" y="60" class="t sub">Contoh Tampilan Kartu WAiNK di Layar Hape (Success State vs Unknown State) + Mapping ke JSON Contract</text>
+
+  <!-- PHONE 1: SUCCESS STATE -->
+  <rect x="36" y="84" width="356" height="512" rx="28" fill="#0F172A" filter="url(#sh)"/>
+  <rect x="46" y="94" width="336" height="492" rx="20" fill="#FFFFFF"/>
+
+  <!-- Top Bar inside phone -->
+  <rect x="46" y="94" width="336" height="44" rx="20" fill="#1E1B4B"/>
+  <rect x="46" y="118" width="336" height="20" fill="#1E1B4B"/>
+  <text x="64" y="121" class="t h3" fill="#FFFFFF">WAiNK ID</text>
+  <rect x="268" y="106" width="98" height="22" rx="11" fill="#10B981"/>
+  <text x="317" y="120" text-anchor="middle" class="t pill" fill="#FFFFFF">HIGH · 92% · CACHE</text>
+
+  <!-- Identity Block -->
+  <text x="64" y="164" class="t h2">Mitsubishi Xpander Cross</text>
+  <text x="64" y="180" class="t body">Gen 1 Pre-Facelift · <tspan font-weight="700">2019 – 2022</tspan> · Low SUV (7-Seater)</text>
+  <text x="64" y="194" class="t muted">Visual cue: overfender hitam, roof rail, gril Dynamic Shield tebal</text>
+
+  <!-- Price Box -->
+  <rect x="62" y="206" width="304" height="102" rx="10" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="74" y="224" class="t pill" fill="#047857">PASARAN BEKAS RATA-RATA (CASH ID)</text>
+  <text x="74" y="246" class="t price">Rp 195 jt – Rp 245 jt</text>
+  <text x="74" y="264" class="t body">• MT (2019–2021): Rp 195–218 jt</text>
+  <text x="74" y="279" class="t body">• AT / Premium Package: Rp 215–245 jt</text>
+  <line x1="74" y1="288" x2="354" y2="288" stroke="#A7F3D0"/>
+  <text x="74" y="301" class="t muted">Rilis baru: ~Rp 267–286 jt · Status: <tspan font-weight="700" fill="#047857">Masih Dijual (Facelift ~Rp 325 jt)</tspan></text>
+
+  <!-- Specs Chips -->
+  <text x="64" y="326" class="t pill" fill="#475569">SPEK INTI</text>
+  <rect x="62" y="333" width="84" height="22" rx="6" fill="#F1F5F9"/>
+  <text x="104" y="348" text-anchor="middle" class="t body">1.5L Bensin</text>
+  <rect x="152" y="333" width="66" height="22" rx="6" fill="#F1F5F9"/>
+  <text x="185" y="348" text-anchor="middle" class="t body">MT / AT</text>
+  <rect x="224" y="333" width="66" height="22" rx="6" fill="#F1F5F9"/>
+  <text x="257" y="348" text-anchor="middle" class="t body">7 Kursi</text>
+  <rect x="296" y="333" width="70" height="22" rx="6" fill="#F1F5F9"/>
+  <text x="331" y="348" text-anchor="middle" class="t body">~12–15 km/L</text>
+
+  <!-- Key Features -->
+  <text x="64" y="374" class="t pill" fill="#475569">HIGHLIGHT FITUR (TERGANTUNG VARIAN)</text>
+  <rect x="62" y="381" width="94" height="22" rx="6" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="109" y="396" text-anchor="middle" class="t pill" fill="#4338CA">Cruise Control</text>
+  <rect x="162" y="381" width="102" height="22" rx="6" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="213" y="396" text-anchor="middle" class="t pill" fill="#4338CA">LED Headlamp</text>
+  <rect x="270" y="381" width="96" height="22" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="318" y="396" text-anchor="middle" class="t pill" fill="#64748B">No ADAS (Gen 1)</text>
+
+  <!-- Pros & Cons -->
+  <rect x="62" y="413" width="148" height="58" rx="8" fill="#F0FDF4" stroke="#BBF7D0"/>
+  <text x="72" y="428" class="t pill" fill="#15803D">PROS</text>
+  <text x="72" y="444" class="t body">+ Suspensi empuk</text>
+  <text x="72" y="459" class="t body">+ Ground clearance tinggi</text>
+
+  <rect x="218" y="413" width="148" height="58" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="228" y="428" class="t pill" fill="#B91C1C">CONS</text>
+  <text x="228" y="444" class="t body">- Tarikan atas santai</text>
+  <text x="228" y="459" class="t body">- Rem belakang tromol</text>
+
+  <!-- Quick Links -->
+  <text x="64" y="489" class="t pill" fill="#475569">CEK HARGA &amp; LISTING ASLI (1-TAP)</text>
+  <rect x="62" y="497" width="148" height="28" rx="7" fill="#1877F2"/>
+  <text x="136" y="515" text-anchor="middle" class="t pill" fill="#FFFFFF">FB Marketplace</text>
+  <rect x="218" y="497" width="70" height="28" rx="7" fill="#0F172A"/>
+  <text x="253" y="515" text-anchor="middle" class="t pill" fill="#FFFFFF">OLX</text>
+  <rect x="294" y="497" width="72" height="28" rx="7" fill="#D97706"/>
+  <text x="330" y="515" text-anchor="middle" class="t pill" fill="#FFFFFF">Mobil123</text>
+
+  <!-- Bottom Meta & Refresh -->
+  <text x="64" y="548" class="t muted">Data: 15 Des 2026 · Oto.com / Specs ↗</text>
+  <rect x="258" y="534" width="108" height="24" rx="6" fill="#FFFFFF" stroke="#94A3B8"/>
+  <text x="312" y="550" text-anchor="middle" class="t pill" fill="#334155">↻ Refresh Harga</text>
+
+  <!-- Scan Again CTA -->
+  <rect x="62" y="564" width="304" height="14" rx="4" fill="#EEF2FF"/>
+  <text x="214" y="574" text-anchor="middle" class="t pill" fill="#4338CA">📷 Scan Mobil Lain · Riwayat Tersimpan Lokal</text>
+
+  <!-- MIDDLE: UNKNOWN STATE PHONE -->
+  <rect x="424" y="84" width="276" height="252" rx="22" fill="#0F172A" filter="url(#sh)"/>
+  <rect x="432" y="92" width="260" height="236" rx="16" fill="#FFFFFF"/>
+  <rect x="432" y="92" width="260" height="36" rx="16" fill="#991B1B"/>
+  <rect x="432" y="112" width="260" height="16" fill="#991B1B"/>
+  <text x="448" y="114" class="t pill" fill="#FFFFFF">FALLBACK · UNKNOWN STATE</text>
+  <circle cx="562" cy="170" r="26" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="562" y="177" text-anchor="middle" class="t title" fill="#DC2626">?</text>
+  <text x="562" y="216" text-anchor="middle" class="t h3">Mobil Tidak Dikenali</text>
+  <text x="562" y="234" text-anchor="middle" class="t body">Foto terlalu gelap / jarak terlalu jauh</text>
+  <text x="562" y="250" text-anchor="middle" class="t body">atau objek bukan mobil.</text>
+  <text x="562" y="270" text-anchor="middle" class="t muted">Coba ambil sudut depan-serong / belakang</text>
+  <rect x="466" y="284" width="192" height="30" rx="8" fill="#4F46E5"/>
+  <text x="562" y="303" text-anchor="middle" class="t pill" fill="#FFFFFF">Jepret Ulang</text>
+
+  <!-- MIDDLE BOTTOM: QUICK-LINK QUERY TEMPLATES -->
+  <rect x="424" y="354" width="276" height="242" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="440" y="378" class="t pill" fill="#B45309">DEEP-LINK TEMPLATES (NO SCRAPING)</text>
+  <text x="440" y="398" class="t body">Query dibentuk dari <tspan class="m code">make + model + yearMid</tspan>:</text>
+  <text x="440" y="422" class="t pill" fill="#1877F2">Facebook Marketplace:</text>
+  <text x="440" y="437" class="m code">facebook.com/marketplace/search/?query={q}</text>
+  <text x="440" y="462" class="t pill" fill="#0F172A">OLX Indonesia:</text>
+  <text x="440" y="477" class="m code">olx.co.id/items/q-{slug-query}</text>
+  <text x="440" y="502" class="t pill" fill="#D97706">Mobil123:</text>
+  <text x="440" y="517" class="m code">mobil123.com/mobil-dijual/indonesia?keyword={q}</text>
+  <text x="440" y="542" class="t pill" fill="#0369A1">Oto.com / Profil Lengkap:</text>
+  <text x="440" y="557" class="m code">google.com/search?q=site:oto.com+{q}</text>
+  <text x="440" y="582" class="t muted">0% risiko ban akun · selalu tampilkan listing real</text>
+
+  <!-- RIGHT: JSON PAYLOAD CONTRACT -->
+  <rect x="724" y="84" width="408" height="512" rx="12" fill="#0F172A"/>
+  <rect x="724" y="84" width="408" height="34" rx="12" fill="#1E293B"/>
+  <rect x="724" y="104" width="408" height="14" fill="#1E293B"/>
+  <text x="742" y="106" class="m pill" fill="#38BDF8">POST /api/scan — 200 OK RESPONSE CONTRACT</text>
+
+  <text x="742" y="140" class="m code" fill="#E2E8F0">{</text>
+  <text x="756" y="158" class="m code" fill="#93C5FD">"status"<tspan fill="#E2E8F0">: </tspan><tspan fill="#86EFAC">"FOUND"</tspan><tspan fill="#E2E8F0">, </tspan><tspan fill="#64748B">// or "UNKNOWN"</tspan></text>
+  <text x="756" y="176" class="m code" fill="#93C5FD">"source"<tspan fill="#E2E8F0">: </tspan><tspan fill="#86EFAC">"cache"</tspan><tspan fill="#E2E8F0">, </tspan><tspan fill="#64748B">// or "fresh"</tspan></text>
+  <text x="756" y="194" class="m code" fill="#93C5FD">"slug"<tspan fill="#E2E8F0">: </tspan><tspan fill="#86EFAC">"mitsubishi-xpander-cross-2019-2022"</tspan><tspan fill="#E2E8F0">,</tspan></text>
+  <text x="756" y="212" class="m code" fill="#93C5FD">"identity"<tspan fill="#E2E8F0">: {</tspan></text>
+  <text x="772" y="230" class="m code" fill="#CBD5E1">"make": "Mitsubishi", "model": "Xpander Cross",</text>
+  <text x="772" y="248" class="m code" fill="#CBD5E1">"generation": "Gen 1 Pre-Facelift",</text>
+  <text x="772" y="266" class="m code" fill="#CBD5E1">"yearRange": "2019-2022", "confidence": 0.92,</text>
+  <text x="772" y="284" class="m code" fill="#CBD5E1">"visualCue": "overfender hitam, roof rail..."</text>
+  <text x="756" y="302" class="m code" fill="#E2E8F0">},</text>
+  <text x="756" y="320" class="m code" fill="#93C5FD">"pricingIdr"<tspan fill="#E2E8F0">: {</tspan></text>
+  <text x="772" y="338" class="m code" fill="#CBD5E1">"usedMin": 195000000, "usedMax": 245000000,</text>
+  <text x="772" y="356" class="m code" fill="#CBD5E1">"variants": [{ "label": "AT Premium", ... }],</text>
+  <text x="772" y="374" class="m code" fill="#CBD5E1">"launchNewRange": "267jt - 286jt",</text>
+  <text x="772" y="392" class="m code" fill="#CBD5E1">"stillSoldNew": true, "currentNewOtr": "~325jt"</text>
+  <text x="756" y="410" class="m code" fill="#E2E8F0">},</text>
+  <text x="756" y="428" class="m code" fill="#93C5FD">"specs"<tspan fill="#E2E8F0">: { </tspan><tspan fill="#CBD5E1">"engine": "1.5L 4-cyl", "fuel": "Bensin",</tspan></text>
+  <text x="772" y="446" class="m code" fill="#CBD5E1">"seats": 7, "fuelEconomy": "12-15 km/L" </text>
+  <text x="756" y="464" class="m code" fill="#E2E8F0">},</text>
+  <text x="756" y="482" class="m code" fill="#93C5FD">"features"<tspan fill="#E2E8F0">: [{ </tspan><tspan fill="#CBD5E1">"name": "ADAS", "status": "trim_only"</tspan><tspan fill="#E2E8F0"> }],</tspan></text>
+  <text x="756" y="500" class="m code" fill="#93C5FD">"pros"<tspan fill="#E2E8F0">: [...], </tspan><tspan fill="#93C5FD">"cons"</tspan><tspan fill="#E2E8F0">: [...],</tspan></text>
+  <text x="756" y="518" class="m code" fill="#93C5FD">"quickLinks"<tspan fill="#E2E8F0">: { </tspan><tspan fill="#CBD5E1">"fbMarketplace", "olx", "mobil123", "oto"</tspan><tspan fill="#E2E8F0"> },</tspan></text>
+  <text x="756" y="536" class="m code" fill="#93C5FD">"updatedAt"<tspan fill="#E2E8F0">: </tspan><tspan fill="#86EFAC">"2026-12-15T11:55:00Z"</tspan><tspan fill="#E2E8F0">,</tspan></text>
+  <text x="756" y="554" class="m code" fill="#93C5FD">"quotaRemaining"<tspan fill="#E2E8F0">: </tspan><tspan fill="#FDE047">14</tspan></text>
+  <text x="742" y="572" class="m code" fill="#E2E8F0">}</text>
+</svg>
