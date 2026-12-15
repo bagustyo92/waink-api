@@ -1,21 +1,21 @@
-# TRD v2.0 — WAiNK Car Scanner (Indonesia)
+# TRD v2.1 — WAiNK Car Scanner (Indonesia)
 
-> **Status:** Final v2 (Ready for Spec & Build) · **HTML Interaktif:** https://mekari-canvas.vercel.app/s/3YnJBZFI · **Est. Cost:** Rp 0 / bulan
+> **Status:** Final v2.1 (GTA 6 WAiNK Visual Direction) · **HTML Interaktif:** https://mekari-canvas.vercel.app/s/3YnJBZFI · **Logo SVG:** https://mekari-canvas.vercel.app/s/2pgqI7rD · **Est. Cost:** Rp 0 / bulan
 
-PWA kamera mobile bergaya **automotive rangefinder HUD** (`DESIGN.md` / anti-slop): **login Google 1x di awal** → arahkan kamera ke mobil (Live AR Hover, multi-car safe) → tampilkan summary ringkas di AR → tap untuk mengganti kamera dengan kartu detail lengkap (harga bekas + varian, harga rilis, status jual baru, **fitur general**, pros/cons, & 1-tap deep-link ke Facebook Marketplace, OLX, Mobil123, Oto.com).
+PWA kamera mobile dengan kiblat visual langsung ke **GTA 6 WAiNK** (logo 6-petal `WAiNK`, reticle sudut putih, header solid charcoal `#24262E` + watermark merek, baris key–value frosted + pagination `● ○`, difilter aturan `anti-slop`). **Login Google 1x di awal** → Live AR hover (multi-car safe, 1 fokus aktif = 1 API call) → tap summary mengganti & pause kamera dengan Full Detail Card (harga bekas + varian, harga rilis, status jual baru, **fitur general 3 kategori**, pros/cons, & 1-tap deep-link ke Facebook Marketplace, OLX, Mobil123, Oto.com).
 
 ---
 
-## 1. Locked Decisions (Revisi v2)
+## 1. Locked Decisions (v2.1)
 
 | Area | Keputusan Final | Alasan / Dampak |
 |---|---|---|
+| **Visual & Logo** | **GTA 6 WAiNK + Anti-Slop (`DESIGN.md`)** | Header `#24262E`, watermark merek, body frosted `rgba(28,30,36,0.78)` (1 elemen glass saja), sharp `3px` radius, condensed uppercase (`Barlow Condensed`), gradient hanya di logo 6-petal `WAiNK` |
 | **Login Flow** | **Auth Gate saat Buka App (1x)** | Token Google siap + silent refresh sebelum kamera nyala; nol hambatan login di jalan |
-| **Live AR UX** | **Hover Auto-Lock (0.9s) + AR Summary Only** | On-device WebGL deteksi kotak mobil lokal (0 API call). Live AR hanya tampilkan summary ringkas |
+| **Live AR UX** | **Hover Auto-Lock (0.9s) + WAiNK Summary (`● ○`)** | On-device WebGL deteksi kotak mobil lokal (0 API call). Live AR hanya tampilkan summary ringkas (Page 1: Harga/Status, Page 2: Quick Specs) |
 | **Detail View** | **Tap Summary → Replace & Pause Camera** | Mengetuk AR summary mengganti kamera dengan Full Detail Card & pause WebGL/kamera (hemat baterai) |
 | **Multi-Car** | **Center-Reticle Focus + Tap-to-Select (`concurrency=1`)** | Deteksi maks 4 mobil sekaligus di frame, tapi hanya **1 target aktif** menembak API (request lama di-abort saat pindah target) |
 | **Fitur Mobil** | **General Features (3 Grup) + Hybrid Enrichment** | Safety & ADAS, Comfort & Convenience, Infotainment & Lighting — Gemini Search + optional `fetch+cheerio` Oto.com/Carmudi |
-| **Visual System** | **Anti-Slop (`DESIGN.md`)** | Asphalt `#0B0D0F` + Signal Lime `#D9F950`, nol gradient ungu-biru, nol shadow spam, touch target ≥44px |
 | **Infra & Repos** | **2 Repo** (`waink-web`, `waink-api`) · **Vercel + Upstash** | Full Node.js, 300s timeout, Redis 250 MB / 500k cmd gratis untuk cache 30d + atomic rate limit |
 | **Privasi (UU PDP)** | **Visual bodi saja · Stateless RAM** | Foto dibuang ~1.5s, nol OCR pelat nomor, email di-hash SHA-256 di Redis, history teks di LocalStorage |
 

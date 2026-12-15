@@ -1,12 +1,14 @@
-# WAiNK Car Scanner (Indonesia) — Shared Context (v2.0)
+# WAiNK Car Scanner (Indonesia) — Shared Context (v2.1)
 
-Personal project workspace for **WAiNK Car Scanner**: live AR hover mobile PWA that identifies cars in Indonesia from exterior visuals and displays a compact AR price summary, expanding (replacing & pausing the camera) into a full detail card with IDR used/new prices, general features, specs, pros/cons, and 1-tap marketplace deep-links.
+Personal project workspace for **WAiNK Car Scanner**: live AR hover mobile PWA modeled after **GTA 6 WAiNK** (`#24262E` matte header + brand watermark + frosted key-value rows + `● ○` quick-peek pages + 6-petal `WAiNK` icon, filtered by `anti-slop`). Identifies cars in Indonesia from exterior visuals and displays a compact AR summary, expanding (replacing & pausing the camera) into a full detail view.
 
 ## Documents
-- **TRD v2 (HTML Interactive):** [docs/trd-waink-car-scanner.html](./docs/trd-waink-car-scanner.html) · Online: https://mekari-canvas.vercel.app/s/3YnJBZFI
-- **TRD v2 (Markdown):** [docs/trd-waink-car-scanner.md](./docs/trd-waink-car-scanner.md)
-- **Visual System (`anti-slop`):** [DESIGN.md](./DESIGN.md)
-- **SVG Diagrams (v2):** [docs/diagrams/](./docs/diagrams/)
+- **TRD v2.1 (HTML Interactive):** [docs/trd-waink-car-scanner.html](./docs/trd-waink-car-scanner.html) · Online: https://mekari-canvas.vercel.app/s/3YnJBZFI
+- **TRD v2.1 (Markdown):** [docs/trd-waink-car-scanner.md](./docs/trd-waink-car-scanner.md)
+- **Visual System (GTA 6 WAiNK + `anti-slop`):** [DESIGN.md](./DESIGN.md)
+- **GTA 6 WAiNK Reference Screenshots:** [docs/references/](./docs/references/)
+- **WAiNK App Icon SVG:** [docs/assets/waink-logo.svg](./docs/assets/waink-logo.svg)
+- **SVG Diagrams:** [docs/diagrams/](./docs/diagrams/)
 
 ## Repositories
 - `waink-web/` — PWA Frontend (Vite + React + TS + Tailwind + `vite-plugin-pwa` + WebGL on-device car detector, deployed on personal Vercel Hobby)

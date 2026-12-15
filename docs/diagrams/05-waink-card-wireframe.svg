@@ -1,208 +1,253 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690" role="img" aria-label="WAiNK Anti-Slop Multi-Car AR HUD and Full Detail Card Wireframe">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="710" viewBox="0 0 1200 710" role="img" aria-label="WAiNK GTA 6 Inspired Mobile AR HUD and Full Detail View Wireframe">
   <defs>
+    <linearGradient id="waink-icon" x1="18%" y1="12%" x2="84%" y2="88%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
     <style>
       .t { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .c { font-family: 'Barlow Condensed', 'DIN Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif; }
       .m { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
       .title { font-size: 20px; font-weight: 800; fill: #111315; letter-spacing: -0.02em; }
       .sub { font-size: 12.5px; fill: #525866; }
-      .tag { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; }
-      .h2 { font-size: 16px; font-weight: 800; fill: #F4F5F7; letter-spacing: -0.01em; }
-      .h3 { font-size: 12.5px; font-weight: 700; fill: #F4F5F7; }
+      .cap { font-size: 11px; font-weight: 800; fill: #111315; letter-spacing: 0.04em; }
+      .hud-brand { font-size: 11px; font-weight: 700; fill: #A1A5B0; letter-spacing: 0.06em; }
+      .hud-model { font-size: 17px; font-weight: 800; fill: #FFFFFF; letter-spacing: 0.04em; }
+      .hud-k { font-size: 12px; font-weight: 700; fill: #E2E4E9; letter-spacing: 0.04em; }
+      .hud-v { font-size: 12.5px; font-weight: 800; fill: #FFFFFF; letter-spacing: 0.03em; }
+      .muted { font-size: 10px; fill: #8B909D; }
       .body { font-size: 10.8px; fill: #CBD5E1; }
-      .muted { font-size: 9.8px; fill: #94A3B8; }
-      .price { font-size: 18px; font-weight: 800; fill: #D9F950; }
-      .cap { font-size: 11px; font-weight: 700; fill: #111315; }
+      .tag { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; }
     </style>
-    <marker id="a-lime" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#111315"/>
     </marker>
   </defs>
 
-  <!-- Ground -->
-  <rect width="1200" height="690" rx="12" fill="#FAFAF8"/>
-  <rect x="1" y="1" width="1198" height="688" rx="11" fill="none" stroke="#E4E6E8" stroke-width="1.5"/>
+  <!-- Editorial Paper Ground -->
+  <rect width="1200" height="710" rx="12" fill="#FAFAF8"/>
+  <rect x="1" y="1" width="1198" height="708" rx="11" fill="none" stroke="#E4E6E8" stroke-width="1.5"/>
 
-  <text x="32" y="40" class="t title">05 · Mobile AR HUD → Full Detail View (Anti-Slop Rangefinder Aesthetic)</text>
-  <text x="32" y="60" class="t sub">Multi-Car Detection (1 Active Focus = 1 API Call) · Live AR hanya tampilkan Summary Ringkas · Tap Detail → Replace Kamera dengan Full Card</text>
+  <text x="32" y="40" class="t title">05 · GTA 6 WAiNK UI Blueprint — Auth Gate → Live AR HUD → Full Detail View</text>
+  <text x="32" y="60" class="t sub">Kiblat GTA 6 WAiNK (#24262E header + faint watermark + frosted key-value rows + ● ○ pager + 6-petal WAiNK icon) · Filtered by anti-slop</text>
 
-  <!-- SCREEN LABELS -->
+  <!-- COLUMN TITLES -->
   <text x="172" y="92" text-anchor="middle" class="t cap">A. AUTH GATE (BUKA APP 1x)</text>
-  <text x="580" y="92" text-anchor="middle" class="t cap">B. LIVE AR VIEWFINDER (MULTI-CAR + SUMMARY)</text>
-  <text x="1004" y="92" text-anchor="middle" class="t cap">C. FULL DETAIL CARD (KAMERA PAUSED)</text>
+  <text x="580" y="92" text-anchor="middle" class="t cap">B. LIVE AR VIEWFINDER (WAiNK SUMMARY)</text>
+  <text x="1004" y="92" text-anchor="middle" class="t cap">C. FULL DETAIL VIEW (KAMERA PAUSED)</text>
 
   <!-- ========================================================= -->
-  <!-- PHONE A: AUTH GATE (x=36..308, w=272, y=104..660, h=556) -->
+  <!-- PHONE A: AUTH GATE (x=36..308, w=272, y=104..672)         -->
   <!-- ========================================================= -->
-  <rect x="36" y="104" width="272" height="556" rx="28" fill="#1F242B"/>
-  <rect x="44" y="112" width="256" height="540" rx="22" fill="#0B0D0F"/>
+  <rect x="36" y="104" width="272" height="568" rx="28" fill="#23262E"/>
+  <rect x="44" y="112" width="256" height="552" rx="22" fill="#14161B"/>
 
-  <text x="64" y="134" class="m muted">19:20</text>
+  <text x="64" y="134" class="m muted">2:54 pm</text>
   <text x="278" y="134" text-anchor="end" class="m muted">5G · 94%</text>
 
-  <!-- Minimal Reticle Mark -->
-  <g transform="translate(132, 200)">
-    <path d="M 0 18 L 0 0 L 18 0 M 62 0 L 80 0 L 80 18 M 80 62 L 80 80 L 62 80 M 18 80 L 0 80 L 0 62" fill="none" stroke="#D9F950" stroke-width="2.5"/>
-    <circle cx="40" cy="40" r="5" fill="#D9F950"/>
-    <line x1="26" y1="40" x2="54" y2="40" stroke="#D9F950" stroke-width="1.2" opacity="0.7"/>
-    <line x1="40" y1="26" x2="40" y2="54" stroke="#D9F950" stroke-width="1.2" opacity="0.7"/>
+  <!-- GTA 6 WAiNK Circular 6-Petal App Icon (Strict logo-only gradient) -->
+  <circle cx="172" cy="238" r="42" fill="url(#waink-icon)" stroke="#FFFFFF" stroke-width="3"/>
+  <g fill="#FFFFFF" transform="translate(172,238) scale(0.32)">
+    <path d="M 0 -18 C -10 -42, -13 -68, 0 -86 C 13 -68, 10 -42, 0 -18 Z"/>
+    <path d="M 0 -18 C -10 -42, -13 -68, 0 -86 C 13 -68, 10 -42, 0 -18 Z" transform="rotate(60)"/>
+    <path d="M 0 -18 C -10 -42, -13 -68, 0 -86 C 13 -68, 10 -42, 0 -18 Z" transform="rotate(120)"/>
+    <path d="M 0 -18 C -10 -42, -13 -68, 0 -86 C 13 -68, 10 -42, 0 -18 Z" transform="rotate(180)"/>
+    <path d="M 0 -18 C -10 -42, -13 -68, 0 -86 C 13 -68, 10 -42, 0 -18 Z" transform="rotate(240)"/>
+    <path d="M 0 -18 C -10 -42, -13 -68, 0 -86 C 13 -68, 10 -42, 0 -18 Z" transform="rotate(300)"/>
   </g>
 
-  <text x="172" y="316" text-anchor="middle" class="t h2" font-size="20">WAiNK ID</text>
-  <text x="172" y="338" text-anchor="middle" class="t body">Arahkan kamera ke mobil.</text>
-  <text x="172" y="354" text-anchor="middle" class="t body">Cek harga bekas, rilis &amp; fiturnya.</text>
+  <!-- Iconic WAiNK Dark Label Pill (matching ref-04) -->
+  <rect x="132" y="294" width="80" height="26" rx="13" fill="#2B2E36" stroke="#454954" stroke-width="1"/>
+  <text x="172" y="311" text-anchor="middle" class="t" font-size="12.5" font-weight="700" fill="#FFFFFF">WAiNK</text>
 
-  <!-- High-Contrast Solid Button (48px) -->
-  <rect x="64" y="412" width="216" height="48" rx="8" fill="#F4F5F7"/>
-  <text x="172" y="441" text-anchor="middle" class="t" font-size="12.5" font-weight="700" fill="#0B0D0F">G   Lanjut dengan Google</text>
+  <text x="172" y="346" text-anchor="middle" class="c hud-k">INDONESIA CAR SCANNER</text>
+  <text x="172" y="366" text-anchor="middle" class="t muted">Arahkan kamera → cek pasaran bekas,</text>
+  <text x="172" y="381" text-anchor="middle" class="t muted">harga rilis, status jual &amp; fitur mobil.</text>
 
-  <!-- Privacy Footer -->
-  <line x1="64" y1="510" x2="280" y2="510" stroke="#272C33"/>
-  <text x="172" y="534" text-anchor="middle" class="m tag" fill="#94A3B8">STATELESS · UU PDP</text>
-  <text x="172" y="554" text-anchor="middle" class="t muted">Login 1x di awal → langsung buka kamera.</text>
-  <text x="172" y="570" text-anchor="middle" class="t muted">Foto tidak disimpan · Tanpa baca pelat.</text>
-  <text x="172" y="594" text-anchor="middle" class="m muted">Kuota: 15 scan / hari</text>
+  <!-- High-Contrast Solid Google Button (48px touch target) -->
+  <rect x="64" y="424" width="216" height="48" rx="6" fill="#FFFFFF"/>
+  <text x="172" y="453" text-anchor="middle" class="t" font-size="12.5" font-weight="700" fill="#14161B">G   Lanjut dengan Google</text>
+
+  <!-- Privacy Notice -->
+  <line x1="64" y1="520" x2="280" y2="520" stroke="#2A2D36"/>
+  <text x="172" y="544" text-anchor="middle" class="c tag" fill="#A1A5B0">STATELESS · UU PDP COMPLIANT</text>
+  <text x="172" y="564" text-anchor="middle" class="t muted">Login 1x di awal → langsung buka kamera.</text>
+  <text x="172" y="580" text-anchor="middle" class="t muted">Foto dibuang dari RAM · Tanpa OCR pelat.</text>
+  <text x="172" y="604" text-anchor="middle" class="m muted">KUOTA HARIAN: 15 SCAN</text>
 
   <!-- Arrow A -> B -->
-  <line x1="316" y1="380" x2="398" y2="380" stroke="#111315" stroke-width="2" marker-end="url(#a-lime)"/>
-  <text x="357" y="370" text-anchor="middle" class="m tag" fill="#111315">AUTH OK</text>
+  <line x1="316" y1="388" x2="398" y2="388" stroke="#111315" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="357" y="378" text-anchor="middle" class="m tag" fill="#111315">AUTH OK</text>
 
   <!-- ========================================================= -->
-  <!-- PHONE B: FULL-BLEED LIVE AR VIEWFINDER (x=408..752, w=344)-->
+  <!-- PHONE B: LIVE AR VIEWFINDER (x=408..752, w=344, y=104..672)-->
   <!-- ========================================================= -->
-  <rect x="408" y="104" width="344" height="556" rx="28" fill="#1F242B"/>
-  <rect x="416" y="112" width="328" height="540" rx="22" fill="#171D24"/>
+  <rect x="408" y="104" width="344" height="568" rx="28" fill="#23262E"/>
+  <rect x="416" y="112" width="328" height="552" rx="22" fill="#262D34"/>
 
-  <!-- Full-bleed Street Camera Scene (Asphalt + Horizon) -->
-  <polygon points="416,440 744,440 744,652 416,652" fill="#101419"/>
-  <line x1="416" y1="440" x2="744" y2="440" stroke="#2C3540" stroke-width="1"/>
+  <!-- Simulated Daylight Asphalt Camera Scene -->
+  <polygon points="416,458 744,458 744,664 416,664" fill="#1B2026"/>
+  <line x1="416" y1="458" x2="744" y2="458" stroke="#363F49" stroke-width="1"/>
 
-  <!-- Car #2 (Secondary Background Car - Detected Locally, 0 API Call) -->
-  <path d="M 426 426 L 434 402 L 456 390 L 502 390 L 516 406 L 520 432 L 426 432 Z" fill="#232B35" stroke="#475569" stroke-width="1"/>
-  <rect x="422" y="384" width="102" height="54" fill="none" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
-  <rect x="422" y="366" width="84" height="16" rx="2" fill="#0B0D0F" fill-opacity="0.8"/>
-  <text x="464" y="378" text-anchor="middle" class="m" font-size="8.5" fill="#CBD5E1">TAP TO SCAN</text>
+  <!-- Secondary Car (Multi-car detected locally, 0 API calls) -->
+  <path d="M 424 446 L 432 422 L 454 410 L 496 410 L 510 426 L 514 450 L 424 450 Z" fill="#323B45" stroke="#525D6A" stroke-width="1"/>
+  <rect x="422" y="404" width="96" height="50" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3"/>
+  <rect x="422" y="388" width="76" height="15" rx="2" fill="#14161B" fill-opacity="0.78"/>
+  <text x="460" y="399" text-anchor="middle" class="c" font-size="9" font-weight="700" fill="#E2E4E9">TAP TO SCAN</text>
 
-  <!-- Car #1 (Primary Target Car near Center Reticle - LOCKED) -->
-  <path d="M 526 446 L 542 406 L 584 384 L 678 384 L 714 410 L 730 430 L 730 458 L 526 458 Z" fill="#2D3845" stroke="#64748B" stroke-width="1.3"/>
-  <polygon points="590,392 668,392 696,412 560,412" fill="#1B232C"/>
-  <circle cx="570" cy="458" r="18" fill="#0B0D0F" stroke="#64748B" stroke-width="2"/>
-  <circle cx="690" cy="458" r="18" fill="#0B0D0F" stroke="#64748B" stroke-width="2"/>
+  <!-- Primary Target Car -->
+  <path d="M 526 462 L 542 422 L 584 400 L 678 400 L 714 426 L 730 446 L 730 474 L 526 474 Z" fill="#3C4652" stroke="#7A8696" stroke-width="1.3"/>
+  <polygon points="590,408 668,408 696,428 560,428" fill="#232B33"/>
+  <circle cx="570" cy="474" r="18" fill="#14161B" stroke="#8A94A3" stroke-width="2"/>
+  <circle cx="690" cy="474" r="18" fill="#14161B" stroke="#8A94A3" stroke-width="2"/>
 
-  <!-- Top Minimal HUD Controls -->
-  <rect x="432" y="128" width="96" height="24" rx="4" fill="#0B0D0F" fill-opacity="0.85" stroke="#272C33"/>
-  <circle cx="444" cy="140" r="3.5" fill="#D9F950"/>
-  <text x="454" y="144" class="m tag" fill="#F4F5F7">AR LIVE</text>
+  <!-- Top Minimal Status Strip -->
+  <rect x="432" y="126" width="84" height="22" rx="3" fill="#14161B" fill-opacity="0.72"/>
+  <circle cx="443" cy="137" r="3.5" fill="#4ADE80"/>
+  <text x="453" y="141" class="c tag" fill="#FFFFFF">WAiNK LIVE</text>
+  <rect x="652" y="126" width="76" height="22" rx="3" fill="#14161B" fill-opacity="0.72"/>
+  <text x="690" y="141" text-anchor="middle" class="c tag" fill="#E2E4E9">14 / 15 LEFT</text>
 
-  <rect x="540" y="128" width="96" height="24" rx="4" fill="#0B0D0F" fill-opacity="0.85" stroke="#272C33"/>
-  <text x="588" y="144" text-anchor="middle" class="m tag" fill="#94A3B8">2 CARS SEEN</text>
+  <!-- Authentic GTA 6 WAiNK White L-Corner Viewfinder Reticle (ref-06) -->
+  <path d="M 520 410 L 520 390 L 542 390 M 714 390 L 736 390 L 736 410 M 736 474 L 736 494 L 714 494 M 542 494 L 520 494 L 520 474" fill="none" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="2.6" stroke-linecap="square"/>
+  <circle cx="628" cy="442" r="2.5" fill="#FFFFFF" fill-opacity="0.85"/>
 
-  <rect x="644" y="128" width="84" height="24" rx="4" fill="#0B0D0F" fill-opacity="0.85" stroke="#272C33"/>
-  <text x="686" y="144" text-anchor="middle" class="m tag" fill="#CBD5E1">14/15</text>
+  <!-- AUTHENTIC GTA 6 WAiNK FLOATING HUD CARD -->
+  <!-- Top-Right Pagination Dots + Circular Action Badge (matching ● ○ ○ R3 in ref-02/03) -->
+  <circle cx="634" cy="176" r="4.5" fill="#FFFFFF"/>
+  <circle cx="649" cy="176" r="4.5" fill="#8B909D" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="1"/>
+  <rect x="662" y="164" width="62" height="22" rx="11" fill="#FFFFFF"/>
+  <text x="693" y="179" text-anchor="middle" class="c" font-size="10.5" font-weight="800" fill="#14161B">DETAIL ↗</text>
 
-  <!-- Active Target Bounding Box Reticle (Signal Lime) -->
-  <rect x="516" y="370" width="222" height="114" fill="none" stroke="#D9F950" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
-  <path d="M 516 388 L 516 370 L 534 370 M 720 370 L 738 370 L 738 388 M 738 466 L 738 484 L 720 484 M 534 484 L 516 484 L 516 466" fill="none" stroke="#D9F950" stroke-width="2.5"/>
+  <!-- Sharp 3px Card Container -->
+  <!-- Header Bar (#24262E) with subtle brand watermark on right -->
+  <rect x="436" y="192" width="288" height="50" rx="2" fill="#24262E"/>
+  <!-- Faint Embossed Manufacturer Watermark (3-diamond silhouette, opacity 0.16) -->
+  <g fill="#FFFFFF" fill-opacity="0.14" transform="translate(678, 217)">
+    <polygon points="0,-20 9,-4 0,4 -9,-4"/>
+    <polygon points="-2,5 -18,5 -24,18 -8,18"/>
+    <polygon points="2,5 18,5 24,18 8,18"/>
+  </g>
+  <text x="450" y="211" class="c hud-brand">MITSUBISHI</text>
+  <text x="450" y="232" class="c hud-model">XPANDER CROSS</text>
 
-  <!-- Center Crosshair -->
-  <line x1="620" y1="427" x2="634" y2="427" stroke="#D9F950" stroke-width="1.2" opacity="0.8"/>
-  <line x1="627" y1="420" x2="627" y2="434" stroke="#D9F950" stroke-width="1.2" opacity="0.8"/>
+  <!-- Frosted Translucent Charcoal Body (ONLY glass element — antislop R-10) -->
+  <rect x="436" y="242" width="288" height="126" rx="2" fill="#1C1E24" fill-opacity="0.82"/>
 
-  <!-- Callout Line to Compact AR Summary Card -->
-  <polyline points="627,370 627,312" fill="none" stroke="#D9F950" stroke-width="1.6"/>
-  <circle cx="627" cy="370" r="3.5" fill="#D9F950"/>
+  <!-- Row 1: USED RANGE -->
+  <text x="450" y="264" class="c hud-k">USED RANGE</text>
+  <text x="710" y="264" text-anchor="end" class="c hud-v">RP 195 – 245 JT</text>
+  <line x1="448" y1="274" x2="712" y2="274" stroke="#FFFFFF" stroke-opacity="0.16"/>
 
-  <!-- COMPACT FLOATING AR SUMMARY CARD (THE ONLY CARD ON LIVE CAMERA!) -->
-  <rect x="436" y="182" width="288" height="130" rx="10" fill="#0B0D0F" fill-opacity="0.90" stroke="#D9F950" stroke-width="1.5"/>
-  <text x="452" y="203" class="m tag" fill="#D9F950">LOCKED · 92% · CACHE (1.8s)</text>
-  <rect x="646" y="191" width="66" height="18" rx="3" fill="#14532D"/>
-  <text x="679" y="203" text-anchor="middle" class="m" font-size="8.5" font-weight="700" fill="#86EFAC">SOLD NEW</text>
+  <!-- Row 2: NEW STATUS + Green Circular Status Icon (exact ref-02 pattern!) -->
+  <text x="450" y="294" class="c hud-k">NEW STATUS</text>
+  <text x="684" y="294" text-anchor="end" class="c hud-v">SOLD NEW</text>
+  <circle cx="701" cy="290" r="9.5" fill="#2B2E36" stroke="#454954" stroke-width="1"/>
+  <path d="M 696.5 290 L 699.8 293.3 L 705.5 286.8" fill="none" stroke="#4ADE80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="448" y1="304" x2="712" y2="304" stroke="#FFFFFF" stroke-opacity="0.16"/>
 
-  <text x="452" y="226" class="t h2">Mitsubishi Xpander Cross</text>
-  <text x="452" y="243" class="t muted">Gen 1 · 2019–2022 · Low SUV · 7 Kursi</text>
-  <text x="452" y="266" class="t price">Rp 195 – 245 jt <tspan class="t muted" font-weight="500">bekas</tspan></text>
+  <!-- Row 3: ERA / YEAR -->
+  <text x="450" y="324" class="c hud-k">YEAR / ERA</text>
+  <text x="710" y="324" text-anchor="end" class="c hud-v">2019 – 2022 · 92%</text>
+  <line x1="448" y1="334" x2="712" y2="334" stroke="#FFFFFF" stroke-opacity="0.16"/>
 
-  <!-- Tap-for-Detail Action Bar inside Summary Card (>=40px touch zone) -->
-  <rect x="450" y="276" width="260" height="28" rx="6" fill="#D9F950"/>
-  <text x="580" y="294" text-anchor="middle" class="t" font-size="11.5" font-weight="800" fill="#0B0D0F">Tap untuk Detail Lengkap &amp; Fitur →</text>
+  <!-- Row 4: Tap for Detail footer inside card -->
+  <rect x="436" y="336" width="288" height="32" fill="#24262E" fill-opacity="0.92"/>
+  <text x="580" y="356" text-anchor="middle" class="c hud-v" font-size="11.5" letter-spacing="0.06em">SWIPE DOT FOR SPECS · TAP FOR FULL DETAIL →</text>
 
-  <!-- Minimal Floating Bottom Camera Controls (No Clutter Sheet!) -->
-  <rect x="444" y="576" width="84" height="44" rx="8" fill="#0B0D0F" fill-opacity="0.82" stroke="#272C33"/>
-  <text x="486" y="602" text-anchor="middle" class="t body" font-weight="600">History</text>
+  <!-- Minimal Bottom Camera Controls (No Clutter!) -->
+  <rect x="444" y="590" width="82" height="44" rx="6" fill="#14161B" fill-opacity="0.8" stroke="#FFFFFF" stroke-opacity="0.18"/>
+  <text x="485" y="616" text-anchor="middle" class="c hud-k">HISTORY</text>
 
   <!-- Manual Shutter Override -->
-  <circle cx="580" cy="598" r="26" fill="none" stroke="#F4F5F7" stroke-width="2.5"/>
-  <circle cx="580" cy="598" r="20" fill="#F4F5F7"/>
+  <circle cx="580" cy="612" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="580" cy="612" r="18" fill="#FFFFFF" fill-opacity="0.92"/>
 
-  <rect x="632" y="576" width="84" height="44" rx="8" fill="#0B0D0F" fill-opacity="0.82" stroke="#272C33"/>
-  <text x="674" y="602" text-anchor="middle" class="t body" font-weight="600">Pause</text>
+  <rect x="634" y="590" width="82" height="44" rx="6" fill="#14161B" fill-opacity="0.8" stroke="#FFFFFF" stroke-opacity="0.18"/>
+  <text x="675" y="616" text-anchor="middle" class="c hud-k">PAUSE</text>
 
-  <text x="580" y="640" text-anchor="middle" class="m muted">Auto-lock 1 fokus tengah · Tap kotak lain untuk pindah target</text>
+  <text x="580" y="652" text-anchor="middle" class="m muted">2 cars detected · 1 active focus (0 API spam)</text>
 
   <!-- Arrow B -> C -->
-  <line x1="760" y1="290" x2="824" y2="290" stroke="#111315" stroke-width="2" marker-end="url(#a-lime)"/>
-  <text x="792" y="276" text-anchor="middle" class="m tag" fill="#111315">TAP CARD</text>
-  <text x="792" y="306" text-anchor="middle" class="m muted">replace cam</text>
+  <line x1="760" y1="302" x2="824" y2="302" stroke="#111315" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="792" y="288" text-anchor="middle" class="m tag" fill="#111315">TAP CARD</text>
+  <text x="792" y="318" text-anchor="middle" class="m muted">replace cam</text>
 
   <!-- ========================================================= -->
-  <!-- PHONE C: FULL DETAIL VIEW REPLACING CAMERA (x=834..1174)  -->
+  <!-- PHONE C: FULL DETAIL VIEW (WAiNK STYLE · CAMERA PAUSED)   -->
   <!-- ========================================================= -->
-  <rect x="834" y="104" width="340" height="556" rx="28" fill="#1F242B"/>
-  <rect x="842" y="112" width="324" height="540" rx="22" fill="#0B0D0F"/>
+  <rect x="834" y="104" width="340" height="568" rx="28" fill="#23262E"/>
+  <rect x="842" y="112" width="324" height="552" rx="22" fill="#14161B"/>
 
-  <!-- Top Back-to-Camera Bar (44px) -->
-  <rect x="854" y="124" width="136" height="34" rx="6" fill="#1B2028" stroke="#3F4650"/>
-  <text x="922" y="145" text-anchor="middle" class="t" font-size="11.5" font-weight="700" fill="#F4F5F7">← Kembali ke AR</text>
-  <rect x="1054" y="124" width="98" height="34" rx="6" fill="#14171B" stroke="#272C33"/>
-  <text x="1103" y="145" text-anchor="middle" class="m tag" fill="#D9F950">↻ REFRESH</text>
+  <!-- Top Bar (44px touch targets) -->
+  <rect x="854" y="124" width="118" height="36" rx="4" fill="#24262E" stroke="#3B3F4A"/>
+  <text x="913" y="147" text-anchor="middle" class="c hud-v" font-size="12">← CAMERA</text>
+  <rect x="1062" y="124" width="92" height="36" rx="4" fill="#24262E" stroke="#3B3F4A"/>
+  <text x="1108" y="147" text-anchor="middle" class="c hud-k" font-size="11.5">↻ REFRESH</text>
 
-  <!-- Car Identity -->
-  <text x="858" y="182" class="t h2">Mitsubishi Xpander Cross</text>
-  <text x="858" y="198" class="t muted">Gen 1 (2019–2022) · 1.5L Bensin · 7 Kursi · ~13 km/L</text>
+  <!-- Solid WAiNK Header Block (#24262E + Watermark) -->
+  <rect x="854" y="170" width="300" height="52" rx="2" fill="#24262E"/>
+  <g fill="#FFFFFF" fill-opacity="0.13" transform="translate(1110, 196)">
+    <polygon points="0,-18 8,-3 0,4 -8,-3"/>
+    <polygon points="-2,5 -16,5 -22,16 -7,16"/>
+    <polygon points="2,5 16,5 22,16 7,16"/>
+  </g>
+  <text x="866" y="189" class="c hud-brand">MITSUBISHI · GEN 1 (2019–2022) · LOW SUV</text>
+  <text x="866" y="211" class="c hud-model">XPANDER CROSS</text>
 
-  <!-- Price & Variant Card -->
-  <rect x="856" y="210" width="296" height="84" rx="8" fill="#14171B" stroke="#272C33"/>
-  <text x="868" y="227" class="m tag" fill="#94A3B8">PASARAN BEKAS (CASH ID) · DES 2026</text>
-  <text x="868" y="250" class="t price">Rp 195 jt – Rp 245 jt</text>
-  <text x="868" y="268" class="t body">MT: 195–218 jt · AT Premium: 215–245 jt</text>
-  <text x="868" y="284" class="t muted">Rilis baru: 267–286 jt · <tspan fill="#86EFAC">Masih dijual (Facelift ~325 jt)</tspan></text>
+  <!-- Key-Value Pricing Table (Exact GTA 6 WAiNK hairline style) -->
+  <rect x="854" y="224" width="300" height="106" rx="2" fill="#1D2027"/>
+  <text x="866" y="244" class="c hud-k">USED MARKET</text>
+  <text x="1142" y="244" text-anchor="end" class="c hud-v" font-size="14">RP 195 – 245 JT</text>
+  <line x1="866" y1="252" x2="1142" y2="252" stroke="#FFFFFF" stroke-opacity="0.14"/>
 
-  <!-- GENERAL FEATURES GROUPED (3 CATEGORIES) -->
-  <text x="858" y="314" class="m tag" fill="#D9F950">FITUR GENERAL (STANDARD · TRIM · TIDAK ADA)</text>
+  <text x="866" y="270" class="c muted">MT (19–21): 195–218 JT  ·  AT PREM: 215–245 JT</text>
+  <line x1="866" y1="278" x2="1142" y2="278" stroke="#FFFFFF" stroke-opacity="0.14"/>
 
-  <rect x="856" y="322" width="296" height="50" rx="6" fill="#14171B" stroke="#272C33"/>
-  <text x="868" y="338" class="m tag" fill="#94A3B8">SAFETY &amp; ADAS</text>
-  <text x="868" y="354" class="t body">✓ Dual Airbags, ABS/EBD, ASC, HSA</text>
-  <text x="868" y="366" class="t muted">✕ ADAS / 360° Cam (hanya di Facelift 2022+)</text>
+  <text x="866" y="297" class="c hud-k">LAUNCH NEW</text>
+  <text x="1142" y="297" text-anchor="end" class="c hud-v">RP 267 – 286 JT</text>
+  <line x1="866" y1="305" x2="1142" y2="305" stroke="#FFFFFF" stroke-opacity="0.14"/>
 
-  <rect x="856" y="378" width="296" height="50" rx="6" fill="#14171B" stroke="#272C33"/>
-  <text x="868" y="394" class="m tag" fill="#94A3B8">COMFORT &amp; CONVENIENCE</text>
-  <text x="868" y="410" class="t body">✓ Keyless Push Start, Cruise Control, Rear AC</text>
-  <text x="868" y="422" class="t muted">◐ Jok Kulit (Premium) · ✕ Power Backdoor / Sunroof</text>
+  <text x="866" y="323" class="c hud-k">NEW STATUS</text>
+  <text x="1118" y="323" text-anchor="end" class="c hud-v">SOLD NEW (~325 JT)</text>
+  <circle cx="1134" cy="319" r="8" fill="#2B2E36"/>
+  <path d="M 1130 319 L 1132.8 321.8 L 1138 316.5" fill="none" stroke="#4ADE80" stroke-width="2"/>
 
-  <rect x="856" y="434" width="296" height="42" rx="6" fill="#14171B" stroke="#272C33"/>
-  <text x="868" y="450" class="m tag" fill="#94A3B8">INFOTAINMENT &amp; LIGHTING</text>
-  <text x="868" y="466" class="t body">✓ 7" Touchscreen (CarPlay/AA), Full LED Headlamp</text>
+  <!-- Key-Value Specs Strip -->
+  <rect x="854" y="338" width="300" height="30" rx="2" fill="#24262E"/>
+  <text x="866" y="357" class="c hud-k" font-size="11">1.5L BENSIN  ·  MT/AT  ·  7 SEATS  ·  ~13 KM/L</text>
 
-  <!-- Pros & Cons -->
-  <rect x="856" y="484" width="144" height="54" rx="6" fill="#14171B" stroke="#14532D"/>
-  <text x="866" y="500" class="m tag" fill="#86EFAC">PROS</text>
-  <text x="866" y="515" class="t muted" fill="#CBD5E1">+ Suspensi empuk</text>
-  <text x="866" y="529" class="t muted" fill="#CBD5E1">+ Ground clearance tinggi</text>
+  <!-- GENERAL FEATURES GROUPED (WAiNK Key-Value Rows + Status Circles) -->
+  <rect x="854" y="376" width="300" height="128" rx="2" fill="#1D2027"/>
+  <text x="866" y="394" class="c hud-brand">GENERAL FEATURES (✓ STD · ◐ TRIM · ✕ NONE)</text>
+  <line x1="866" y1="401" x2="1142" y2="401" stroke="#FFFFFF" stroke-opacity="0.14"/>
 
-  <rect x="1008" y="484" width="144" height="54" rx="6" fill="#14171B" stroke="#7F1D1D"/>
-  <text x="1018" y="500" class="m tag" fill="#FCA5A5">CONS</text>
-  <text x="1018" y="515" class="t muted" fill="#CBD5E1">- Tarikan atas santai</text>
-  <text x="1018" y="529" class="t muted" fill="#CBD5E1">- Rem belakang tromol</text>
+  <text x="866" y="420" class="c hud-k">SAFETY &amp; ADAS</text>
+  <text x="1142" y="420" text-anchor="end" class="t body" font-size="10">✓ Airbags, ASC/HSA · ✕ ADAS</text>
+  <line x1="866" y1="429" x2="1142" y2="429" stroke="#FFFFFF" stroke-opacity="0.14"/>
 
-  <!-- 1-Tap Deep Links (44px+ touch targets) -->
-  <text x="858" y="556" class="m tag" fill="#94A3B8">CEK LISTING REAL &amp; PROFIL LENGKAP</text>
-  <rect x="856" y="564" width="144" height="44" rx="8" fill="#1877F2"/>
-  <text x="928" y="591" text-anchor="middle" class="t" font-size="11.5" font-weight="700" fill="#FFFFFF">FB Marketplace ↗</text>
-  <rect x="1008" y="564" width="68" height="44" rx="8" fill="#1B2028" stroke="#3F4650"/>
-  <text x="1042" y="591" text-anchor="middle" class="t" font-size="11" font-weight="700" fill="#F4F5F7">OLX ↗</text>
-  <rect x="1084" y="564" width="68" height="44" rx="8" fill="#1B2028" stroke="#3F4650"/>
-  <text x="1118" y="591" text-anchor="middle" class="t" font-size="11" font-weight="700" fill="#F4F5F7">M123 ↗</text>
+  <text x="866" y="448" class="c hud-k">COMFORT</text>
+  <text x="1142" y="448" text-anchor="end" class="t body" font-size="10">✓ Keyless, Cruise · ◐ Kulit · ✕ PBD</text>
+  <line x1="866" y1="457" x2="1142" y2="457" stroke="#FFFFFF" stroke-opacity="0.14"/>
 
-  <rect x="856" y="614" width="296" height="28" rx="6" fill="#14171B" stroke="#272C33"/>
-  <text x="1004" y="632" text-anchor="middle" class="t muted" fill="#CBD5E1">Oto.com Specs &amp; Google Review ↗ · Kamera paused (hemat baterai)</text>
+  <text x="866" y="476" class="c hud-k">INFOTAINMENT</text>
+  <text x="1142" y="476" text-anchor="end" class="t body" font-size="10">✓ 7" CarPlay/AA, Full LED</text>
+  <line x1="866" y1="485" x2="1142" y2="485" stroke="#FFFFFF" stroke-opacity="0.14"/>
+
+  <text x="866" y="499" class="t muted" fill="#86EFAC">+ Empuk, GC 225mm  <tspan fill="#FCA5A5">·  - Tarikan santai, tromol</tspan></text>
+
+  <!-- 1-Tap Marketplace Deep-Links (>=44px height) -->
+  <text x="856" y="524" class="c hud-brand">MARKETPLACE LISTINGS &amp; SPECS (1-TAP)</text>
+  <rect x="854" y="532" width="146" height="44" rx="4" fill="#FFFFFF"/>
+  <text x="927" y="559" text-anchor="middle" class="c" font-size="12.5" font-weight="800" fill="#14161B">FB MARKETPLACE ↗</text>
+  <rect x="1008" y="532" width="69" height="44" rx="4" fill="#24262E" stroke="#3B3F4A"/>
+  <text x="1042" y="559" text-anchor="middle" class="c hud-v">OLX ↗</text>
+  <rect x="1085" y="532" width="69" height="44" rx="4" fill="#24262E" stroke="#3B3F4A"/>
+  <text x="1119" y="559" text-anchor="middle" class="c hud-v">M123 ↗</text>
+
+  <rect x="854" y="584" width="300" height="44" rx="4" fill="#24262E" stroke="#3B3F4A"/>
+  <text x="1004" y="611" text-anchor="middle" class="c hud-k">OTO.COM SPECS &amp; GOOGLE REVIEW ↗</text>
+
+  <text x="1004" y="648" text-anchor="middle" class="m muted">Data: 15 Des 2026 · Kamera paused (hemat baterai)</text>
 </svg>
