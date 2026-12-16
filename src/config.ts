@@ -35,10 +35,12 @@ function parsePositiveInt(
 function requireEnv(
   env: Record<string, string | undefined>,
   name: string,
+  fallbackName?: string,
 ): string {
-  const value = env[name]?.trim();
+  const value = env[name]?.trim() || (fallbackName ? env[fallbackName]?.trim() : undefined);
   if (!value) {
-    throw new Error(`Missing required environment variable: ${name}`);
+    const label = fallbackName ? `${name} (or ${fallbackName})` : name;
+    throw new Error(`Missing required environment variable: ${label}`);
   }
   return value;
 }
@@ -63,8 +65,16 @@ export function loadRuntimeConfig(
       200,
       "DAILY_LIMIT_GLOBAL",
     ),
-    upstashRedisRestUrl: requireEnv(env, "UPSTASH_REDIS_REST_URL"),
-    upstashRedisRestToken: requireEnv(env, "UPSTASH_REDIS_REST_TOKEN"),
+    upstashRedisRestUrl: requireEnv(
+      env,
+      "UPSTASH_REDIS_REST_URL",
+      "KV_REST_API_URL",
+    ),
+    upstashRedisRestToken: requireEnv(
+      env,
+      "UPSTASH_REDIS_REST_TOKEN",
+      "KV_REST_API_TOKEN",
+    ),
     geminiApiKey: requireEnv(env, "GEMINI_API_KEY"),
   };
 }

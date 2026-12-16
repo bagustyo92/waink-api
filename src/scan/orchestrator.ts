@@ -25,6 +25,22 @@ export const CAR_CACHE_TTL_SECONDS = 2_592_000; // 30 days
 export const REFRESH_COOLDOWN_SECONDS = 3_600; // 1 hour
 export const UNKNOWN_CONFIDENCE_THRESHOLD = 0.55;
 
+export class UpstreamServiceError extends Error {
+  public readonly stage: "vision" | "enrichment";
+  public readonly publicMessage: string;
+
+  constructor(
+    stage: "vision" | "enrichment",
+    publicMessage = "Layanan AI WAiNK sedang sibuk atau tidak merespons. Silakan coba lagi.",
+    cause?: unknown,
+  ) {
+    super(`Upstream ${stage} error`, { cause });
+    this.name = "UpstreamServiceError";
+    this.stage = stage;
+    this.publicMessage = publicMessage;
+  }
+}
+
 export interface ScanOrchestratorDeps {
   vision: CarVisionIdentifier;
   enricher: CarMarketEnricher;
@@ -211,6 +227,12 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
         let visionResult;
         try {
           visionResult = await deps.vision.identify(image);
+        } catch (err) {
+          throw new UpstreamServiceError(
+            "vision",
+            "Layanan identifikasi AI sedang tidak tersedia. Silakan coba lagi.",
+            err,
+          );
         } finally {
           image.bytes.fill(0);
           image = null;
@@ -295,10 +317,16 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
           }
         }
 
-        const enriched = await deps.enricher.enrich(
-          identity,
-          supplementalFeatures,
-        );
+        let enriched;
+        try {
+          enriched = await deps.enricher.enrich(identity, supplementalFeatures);
+        } catch (err) {
+          throw new UpstreamServiceError(
+            "enrichment",
+            "Gagal mengambil data harga pasar mobil saat ini. Silakan coba lagi.",
+            err,
+          );
+        }
 
         const filteredPricing = filterCashPricing({
           fallbackMin: enriched.pricing.fallbackMin,

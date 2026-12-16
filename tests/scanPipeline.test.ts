@@ -695,7 +695,10 @@ describe("POST /api/scan pipeline HTTP seam", () => {
       },
       body: makeScanFormData({ forceRefresh: true }),
     });
-    expect(failedRefresh.status).toBe(500);
+    expect(failedRefresh.status).toBe(502);
+    expect(failedRefresh.headers.get("Access-Control-Allow-Origin")).toBe(
+      "http://localhost:5173",
+    );
 
     // Immediate retry succeeds cleanly because cooldown was released
     harness.advanceTimeMs(5_000);

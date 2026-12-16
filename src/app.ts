@@ -15,7 +15,10 @@ import {
 } from "./middleware/scanPayload.js";
 import type { AppDependencies } from "./ports.js";
 import { buildQuotaKeys, computeQuotaSnapshot } from "./quotaWindow.js";
-import { createScanOrchestrator } from "./scan/orchestrator.js";
+import {
+  createScanOrchestrator,
+  UpstreamServiceError,
+} from "./scan/orchestrator.js";
 import {
   ScanFoundResponseSchema,
   ScanUnknownResponseSchema,
@@ -55,6 +58,19 @@ export function createApp(deps: AppDependencies) {
 
   app.onError((err, c) => {
     applyCorsHeaders(c, allowedOrigins);
+    if (err instanceof UpstreamServiceError) {
+      logger.error("upstream_service_error", {
+        errorName: err.name,
+        stage: err.stage,
+      });
+      return c.json(
+        {
+          error: "UPSTREAM_ERROR",
+          message: err.publicMessage,
+        },
+        502,
+      );
+    }
     logger.error("unhandled_api_error", {
       errorName: err instanceof Error ? err.name : "UnknownError",
     });
