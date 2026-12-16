@@ -3,8 +3,7 @@
 Personal project workspace for **WAiNK Car Scanner**: live AR hover mobile PWA modeled after **GTA 6 WAiNK** (`#24262E` matte header + brand watermark + frosted key-value rows + `● ○` quick-peek pages + 6-petal `WAiNK` icon, filtered by `anti-slop`). Identifies cars in Indonesia from exterior visuals and displays a compact AR summary, expanding (replacing & pausing the camera) into a full detail view.
 
 ## Documents
-- **TRD v2.1 (HTML Interactive):** [docs/trd-waink-car-scanner.html](./docs/trd-waink-car-scanner.html) · Online: https://mekari-canvas.vercel.app/s/3YnJBZFI
-- **TRD v2.1 (Markdown):** [docs/trd-waink-car-scanner.md](./docs/trd-waink-car-scanner.md)
+- **TRD v2.1 (Markdown):** [docs/TRD.md](./docs/TRD.md)
 - **Visual System (GTA 6 WAiNK + `anti-slop`):** [DESIGN.md](./DESIGN.md)
 - **GTA 6 WAiNK Reference Screenshots:** [docs/references/](./docs/references/)
 - **WAiNK App Icon SVG:** [docs/assets/waink-logo.svg](./docs/assets/waink-logo.svg)

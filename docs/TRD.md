@@ -1,6 +1,6 @@
 # TRD v2.1 — WAiNK Car Scanner (Indonesia)
 
-> **Status:** Final v2.1 (GTA 6 WAiNK Visual Direction) · **HTML Interaktif:** https://mekari-canvas.vercel.app/s/3YnJBZFI · **Logo SVG:** https://mekari-canvas.vercel.app/s/2pgqI7rD · **Est. Cost:** Rp 0 / bulan
+> **Status:** Final v2.1 (GTA 6 WAiNK Visual Direction) · **Est. Cost:** Rp 0 / bulan
 
 PWA kamera mobile dengan kiblat visual langsung ke **GTA 6 WAiNK** (logo 6-petal `WAiNK`, reticle sudut putih, header solid charcoal `#24262E` + watermark merek, baris key–value frosted + pagination `● ○`, difilter aturan `anti-slop`). **Login Google 1x di awal** → Live AR hover (multi-car safe, 1 fokus aktif = 1 API call) → tap summary mengganti & pause kamera dengan Full Detail Card (harga bekas + varian, harga rilis, status jual baru, **fitur general 3 kategori**, pros/cons, & 1-tap deep-link ke Facebook Marketplace, OLX, Mobil123, Oto.com).
 
@@ -23,19 +23,19 @@ PWA kamera mobile dengan kiblat visual langsung ke **GTA 6 WAiNK** (logo 6-petal
 
 ## 2. High-Level System Architecture
 
-![WAiNK High-Level Architecture v2](https://mekari-canvas.vercel.app/s/ltYOQA__)
+![WAiNK High-Level Architecture v2](./diagrams/01-high-level-architecture.svg)
 
 ---
 
 ## 3. Sequence Flow (Auth Gate → Multi-Car AR Lock → Cache HIT/MISS)
 
-![WAiNK Scan Sequence Diagram v2](https://mekari-canvas.vercel.app/s/LNtcpRnN)
+![WAiNK Scan Sequence Diagram v2](./diagrams/02-scan-sequence.svg)
 
 ---
 
 ## 4. Data Flow, Hybrid General Feature Enrichment & UU PDP
 
-![WAiNK Data Flow and Privacy v2](https://mekari-canvas.vercel.app/s/1hGm2x2p)
+![WAiNK Data Flow and Privacy v2](./diagrams/03-data-flow-privacy.svg)
 
 ### Kategori Fitur General (Step 2 Hybrid Enrichment)
 - **Safety & ADAS:** Airbags, ABS/EBD/VSC/HSA, 360° Camera, BSM, ADAS (TSS / Honda Sensing / Diamond Sense).
@@ -47,13 +47,13 @@ PWA kamera mobile dengan kiblat visual langsung ke **GTA 6 WAiNK** (logo 6-petal
 
 ## 5. Cross-Repo Security — Auth Gate, CORS & Rate Limiting
 
-![WAiNK Auth Gate, CORS and Rate Limit v2](https://mekari-canvas.vercel.app/s/n-fkVNXO)
+![WAiNK Auth Gate, CORS and Rate Limit v2](./diagrams/04-auth-cors-ratelimit.svg)
 
 ---
 
 ## 6. Mobile AR HUD → Full Detail View & API Contract
 
-![WAiNK Mobile AR HUD Wireframe v2](https://mekari-canvas.vercel.app/s/iXtKNYmb)
+![WAiNK Mobile AR HUD Wireframe v2](./diagrams/05-waink-card-wireframe.svg)
 
 ---
 
