@@ -132,22 +132,41 @@ function mergeFeatures(
   };
 }
 
-function parseYearRangeBounds(yearRange: string): {
+function parseYearRangeBounds(
+  yearRange: string,
+  slugHint?: string,
+): {
   yearStart: number;
   yearEnd: number;
 } {
   const matches = yearRange.match(/\b(19\d{2}|20\d{2})\b/g);
-  if (!matches || matches.length === 0) {
-    return { yearStart: 2020, yearEnd: 2020 };
+  if (matches && matches.length >= 2) {
+    const firstStr = matches[0];
+    const lastStr = matches[matches.length - 1];
+    if (firstStr && lastStr) {
+      return {
+        yearStart: Number.parseInt(firstStr, 10),
+        yearEnd: Number.parseInt(lastStr, 10),
+      };
+    }
   }
-  const firstStr = matches[0];
-  const lastStr = matches[matches.length - 1] ?? firstStr;
-  if (!firstStr || !lastStr) {
-    return { yearStart: 2020, yearEnd: 2020 };
+
+  // Fallback to canonical -YYYY-YYYY suffix in slug (handles e.g. "2022-present" without slug drift)
+  if (slugHint) {
+    const slugYears = /(19\d{2}|20\d{2})-(19\d{2}|20\d{2})$/.exec(slugHint);
+    if (slugYears?.[1] && slugYears[2]) {
+      return {
+        yearStart: Number.parseInt(slugYears[1], 10),
+        yearEnd: Number.parseInt(slugYears[2], 10),
+      };
+    }
   }
-  const first = Number.parseInt(firstStr, 10);
-  const last = Number.parseInt(lastStr, 10);
-  return { yearStart: first, yearEnd: last };
+
+  if (matches && matches[0]) {
+    const single = Number.parseInt(matches[0], 10);
+    return { yearStart: single, yearEnd: single };
+  }
+  return { yearStart: 2020, yearEnd: 2020 };
 }
 
 export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
@@ -171,6 +190,7 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
         }
         const { yearStart, yearEnd } = parseYearRangeBounds(
           sourceIdentity.yearRange,
+          input.slug,
         );
         identity = normalizeCarIdentity({
           make: sourceIdentity.make,

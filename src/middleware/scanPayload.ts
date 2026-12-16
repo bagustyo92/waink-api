@@ -93,18 +93,20 @@ function parseForceRefreshFlag(raw: unknown): boolean {
   return false;
 }
 
+function exceedsDeclaredContentLength(c: Context, maxBytes: number): boolean {
+  const contentLengthHeader = c.req.header("Content-Length");
+  if (!contentLengthHeader) {
+    return false;
+  }
+  const declaredLength = Number.parseInt(contentLengthHeader, 10);
+  return Number.isFinite(declaredLength) && declaredLength > maxBytes;
+}
+
 async function parseJsonSlugRefresh(
   c: Context,
 ): Promise<ParseSuccess | ParseFailure> {
-  const contentLengthHeader = c.req.header("Content-Length");
-  if (contentLengthHeader) {
-    const declaredLength = Number.parseInt(contentLengthHeader, 10);
-    if (
-      Number.isFinite(declaredLength) &&
-      declaredLength > MAX_JSON_REFRESH_BYTES
-    ) {
-      return payloadTooLarge("Payload refresh terlalu besar.");
-    }
+  if (exceedsDeclaredContentLength(c, MAX_JSON_REFRESH_BYTES)) {
+    return payloadTooLarge("Payload refresh terlalu besar.");
   }
 
   let rawText: string;
@@ -142,15 +144,8 @@ async function parseJsonSlugRefresh(
 async function parseMultipartScan(
   c: Context,
 ): Promise<ParseSuccess | ParseFailure> {
-  const contentLengthHeader = c.req.header("Content-Length");
-  if (contentLengthHeader) {
-    const declaredLength = Number.parseInt(contentLengthHeader, 10);
-    if (
-      Number.isFinite(declaredLength) &&
-      declaredLength > MAX_SCAN_PAYLOAD_BYTES
-    ) {
-      return payloadTooLarge();
-    }
+  if (exceedsDeclaredContentLength(c, MAX_SCAN_PAYLOAD_BYTES)) {
+    return payloadTooLarge();
   }
 
   let formData: FormData;

@@ -876,4 +876,39 @@ describe("POST /api/scan pipeline HTTP seam", () => {
     expect(harness.visionIdentify).toHaveBeenCalledTimes(1);
     expect(harness.enrichMarket).toHaveBeenCalledTimes(2);
   });
+
+  it("preserves non-aliased slug year bounds on JSON refresh when yearRange uses open-ended text like 2022-present", async () => {
+    const harness = createPipelineHarness({
+      nowMs: Date.parse("2026-12-15T05:00:00Z"),
+    });
+
+    const res = await harness.app.request("/api/scan", {
+      method: "POST",
+      headers: {
+        Origin: "http://localhost:5173",
+        Authorization: "Bearer valid-token",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        slug: "chery-omoda-5-gen1-2022-2026",
+        identity: {
+          make: "Chery",
+          model: "Omoda 5",
+          generation: "Gen 1",
+          yearRange: "2022-present",
+          bodyType: "Compact SUV",
+          confidence: 0.91,
+        },
+        forceRefresh: true,
+      }),
+    });
+
+    expect(res.status).toBe(200);
+    expect(ScanFoundResponseSchema.parse(await res.json())).toMatchObject({
+      status: "FOUND",
+      source: "fresh",
+      slug: "chery-omoda-5-gen1-2022-2026",
+      identity: { yearRange: "2022-2026" },
+    });
+  });
 });
