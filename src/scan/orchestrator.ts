@@ -25,9 +25,20 @@ export const CAR_CACHE_TTL_SECONDS = 2_592_000; // 30 days
 export const REFRESH_COOLDOWN_SECONDS = 3_600; // 1 hour
 export const UNKNOWN_CONFIDENCE_THRESHOLD = 0.55;
 
+function extractSafeHttpStatus(err: unknown): number | undefined {
+  if (typeof err === "object" && err !== null && "status" in err) {
+    const status = (err as { status?: unknown }).status;
+    if (typeof status === "number" && Number.isInteger(status) && status >= 100 && status <= 599) {
+      return status;
+    }
+  }
+  return undefined;
+}
+
 export class UpstreamServiceError extends Error {
   public readonly stage: "vision" | "enrichment";
   public readonly publicMessage: string;
+  public readonly upstreamStatus?: number;
 
   constructor(
     stage: "vision" | "enrichment",
@@ -38,6 +49,7 @@ export class UpstreamServiceError extends Error {
     this.name = "UpstreamServiceError";
     this.stage = stage;
     this.publicMessage = publicMessage;
+    this.upstreamStatus = extractSafeHttpStatus(cause);
   }
 }
 

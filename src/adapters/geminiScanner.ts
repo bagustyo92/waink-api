@@ -15,7 +15,39 @@ import {
 } from "../scan/schema.js";
 import type { NormalizedCarIdentity } from "../scan/slug.js";
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_GEMINI_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-3.5-flash",
+] as const;
+const GROUNDING_COOLDOWN_MS = 10 * 60 * 1000;
+
+function extractUpstreamStatus(err: unknown): number | undefined {
+  if (typeof err === "object" && err !== null && "status" in err) {
+    const status = (err as { status?: unknown }).status;
+    if (typeof status === "number" && Number.isFinite(status)) {
+      return status;
+    }
+  }
+  return undefined;
+}
+
+function isRetryableModelError(err: unknown): boolean {
+  const status = extractUpstreamStatus(err);
+  return status === 503 || status === 502 || status === 500 || status === 429 || status === 404;
+}
+
+function shouldFallbackFromGrounding(err: unknown): boolean {
+  const status = extractUpstreamStatus(err);
+  if (status === 429 || status === 403 || status === 400 || status === 404) {
+    return true;
+  }
+  if (err instanceof Error) {
+    return /quota|429|grounding|google_search|tool/i.test(err.message);
+  }
+  return false;
+}
 
 const VisionOutputSchema = z.object({
   isCar: z.boolean(),
@@ -141,12 +173,35 @@ Return ONLY a valid JSON object (no commentary) with this exact shape:
 
 export function createGeminiCarScanner(options: {
   apiKey: string;
+  model?: string;
 }): {
   vision: CarVisionIdentifier;
   enricher: CarMarketEnricher;
 } {
   const ai = new GoogleGenAI({ apiKey: options.apiKey });
-  const model = DEFAULT_GEMINI_MODEL;
+  const primaryModel = options.model?.trim() || DEFAULT_GEMINI_MODEL;
+  const candidateModels = [
+    primaryModel,
+    ...FALLBACK_GEMINI_MODELS.filter((candidate) => candidate !== primaryModel),
+  ];
+  let groundingDisabledUntilMs = 0;
+
+  async function generateWithFallback(
+    buildParams: (model: string) => Parameters<typeof ai.models.generateContent>[0],
+  ) {
+    let lastError: unknown;
+    for (const candidateModel of candidateModels) {
+      try {
+        return await ai.models.generateContent(buildParams(candidateModel));
+      } catch (err) {
+        lastError = err;
+        if (!isRetryableModelError(err)) {
+          throw err;
+        }
+      }
+    }
+    throw lastError;
+  }
 
   const vision: CarVisionIdentifier = {
     async identify(image: ScanImagePayload): Promise<VisionIdentification> {
@@ -154,7 +209,7 @@ export function createGeminiCarScanner(options: {
         "base64",
       );
       try {
-        const response = await ai.models.generateContent({
+        const response = await generateWithFallback((model) => ({
           model,
           contents: [
             {
@@ -164,7 +219,7 @@ export function createGeminiCarScanner(options: {
                 {
                   inlineData: {
                     mimeType: image.mimeType,
-                    data: base64Data,
+                    data: base64Data!,
                   },
                 },
               ],
@@ -197,7 +252,7 @@ export function createGeminiCarScanner(options: {
               ],
             },
           },
-        });
+        }));
 
         const text = response.text ?? "";
         const parsed = VisionOutputSchema.parse(
@@ -215,16 +270,41 @@ export function createGeminiCarScanner(options: {
       identity: NormalizedCarIdentity,
       supplementalFeatures: CarFeatures | null,
     ): Promise<EnrichedCarDetails> {
-      const response = await ai.models.generateContent({
-        model,
-        contents: buildEnrichmentPrompt(identity, supplementalFeatures),
-        config: {
-          temperature: 0.2,
-          tools: [{ googleSearch: {} }],
-        },
-      });
+      const prompt = buildEnrichmentPrompt(identity, supplementalFeatures);
+      let text = "";
 
-      const text = response.text ?? "";
+      const canTryGrounding = Date.now() >= groundingDisabledUntilMs;
+      if (canTryGrounding) {
+        try {
+          const groundedResponse = await ai.models.generateContent({
+            model: primaryModel,
+            contents: prompt,
+            config: {
+              temperature: 0.2,
+              tools: [{ googleSearch: {} }],
+            },
+          });
+          text = groundedResponse.text ?? "";
+        } catch (err) {
+          if (!shouldFallbackFromGrounding(err)) {
+            throw err;
+          }
+          groundingDisabledUntilMs = Date.now() + GROUNDING_COOLDOWN_MS;
+        }
+      }
+
+      if (!text.trim()) {
+        const directResponse = await generateWithFallback((model) => ({
+          model,
+          contents: prompt,
+          config: {
+            temperature: 0.2,
+            responseMimeType: "application/json",
+          },
+        }));
+        text = directResponse.text ?? "";
+      }
+
       const parsed = EnrichedOutputSchema.parse(
         JSON.parse(extractJsonText(text)),
       );

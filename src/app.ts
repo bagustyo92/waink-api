@@ -62,6 +62,9 @@ export function createApp(deps: AppDependencies) {
       logger.error("upstream_service_error", {
         errorName: err.name,
         stage: err.stage,
+        ...(err.upstreamStatus !== undefined
+          ? { upstreamStatus: err.upstreamStatus }
+          : {}),
       });
       return c.json(
         {
