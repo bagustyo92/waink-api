@@ -2,7 +2,9 @@ import type { RawPriceSample, PriceVariant } from "./scan/priceFilter.js";
 import type {
   CarFeatures,
   CarProfileData,
+  CarRating,
   CarSpecs,
+  OwnershipCost,
 } from "./scan/schema.js";
 import type { NormalizedCarIdentity } from "./scan/slug.js";
 
@@ -12,6 +14,16 @@ export interface ApiConfig {
   allowedEmails: string[];
   dailyLimitUser: number;
   dailyLimitGlobal: number;
+}
+
+export interface SessionRecord {
+  emailHash: string;
+  createdAt: string;
+}
+
+export interface RateBucketResult {
+  allowed: boolean;
+  count: number;
 }
 
 export interface VerifiedTokenClaims {
@@ -64,6 +76,21 @@ export interface RedisStore {
     ttlSeconds: number,
   ): Promise<RefreshCooldownResult>;
   releaseRefreshCooldown(slug: string): Promise<void>;
+  createSession?(
+    tokenHash: string,
+    record: SessionRecord,
+    ttlSeconds: number,
+  ): Promise<void>;
+  getAndTouchSession?(
+    tokenHash: string,
+    ttlSeconds: number,
+  ): Promise<SessionRecord | null>;
+  deleteSession?(tokenHash: string): Promise<void>;
+  consumeRateBucket?(
+    key: string,
+    limit: number,
+    ttlSeconds: number,
+  ): Promise<RateBucketResult>;
 }
 
 export interface ScanImagePayload {
@@ -98,6 +125,8 @@ export interface EnrichedCarDetails {
   };
   specs: CarSpecs;
   features: CarFeatures;
+  ratingEstimate?: number | null;
+  ownershipCost?: OwnershipCost;
   pros: string[];
   cons: string[];
 }
@@ -109,8 +138,17 @@ export interface CarMarketEnricher {
   ): Promise<EnrichedCarDetails>;
 }
 
+export interface CarMetadataFetchResult {
+  features: CarFeatures | null;
+  rating: CarRating | null;
+  verifiedOtoUrl: string | null;
+}
+
 export interface SpecFetcher {
   fetchFeatures(identity: NormalizedCarIdentity): Promise<CarFeatures | null>;
+  fetchMetadata?(
+    identity: NormalizedCarIdentity,
+  ): Promise<CarMetadataFetchResult>;
 }
 
 export interface Logger {

@@ -321,7 +321,7 @@ describe("POST /api/scan pipeline HTTP seam", () => {
     expect(cached?.ttlSeconds).toBe(2_592_000);
     expect(enrichMarket).toHaveBeenCalledTimes(1);
 
-    // Second scan of same car -> Cache HIT -> skips Step 2 Enrichment
+    // Second scan of same car -> Cache HIT -> skips Step 2 Enrichment & keeps quota intact!
     const secondRes = await app.request("/api/scan", {
       method: "POST",
       headers: {
@@ -337,7 +337,7 @@ describe("POST /api/scan pipeline HTTP seam", () => {
       status: "FOUND",
       source: "cache",
       slug: "mitsubishi-xpander-cross-gen1-2019-2022",
-      quotaRemaining: 13,
+      quotaRemaining: 14,
     });
     expect(visionIdentify).toHaveBeenCalledTimes(2);
     expect(enrichMarket).toHaveBeenCalledTimes(1); // Skipped on HIT!
@@ -372,7 +372,7 @@ describe("POST /api/scan pipeline HTTP seam", () => {
       status: "UNKNOWN",
       reason: "low_confidence",
       confidence: 0.54,
-      quotaRemaining: 14,
+      quotaRemaining: 15,
       dailyLimit: 15,
       resetAt: "2026-12-16T00:00:00+07:00",
     });

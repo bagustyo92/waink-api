@@ -1,10 +1,10 @@
 import type { Context, MiddlewareHandler } from "hono";
 
 const ALLOWED_METHODS = "GET, POST, OPTIONS";
-const ALLOWED_HEADERS = "Authorization, Content-Type";
+const ALLOWED_HEADERS = "Authorization, Content-Type, X-WAiNK-Client";
 const MAX_AGE_SECONDS = "86400";
 
-function normalizeOrigin(origin: string): string {
+export function normalizeOrigin(origin: string): string {
   return origin.trim().replace(/\/+$/, "");
 }
 
@@ -32,6 +32,7 @@ export function applyCorsHeaders(
   }
 
   c.header("Access-Control-Allow-Origin", normalized);
+  c.header("Access-Control-Allow-Credentials", "true");
   c.header("Access-Control-Allow-Methods", ALLOWED_METHODS);
   c.header("Access-Control-Allow-Headers", ALLOWED_HEADERS);
   c.header("Access-Control-Max-Age", MAX_AGE_SECONDS);

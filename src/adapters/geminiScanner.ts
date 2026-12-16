@@ -10,6 +10,7 @@ import type {
 import {
   CarFeaturesSchema,
   CarSpecsSchema,
+  OwnershipCostSchema,
   PriceVariantSchema,
   type CarFeatures,
 } from "../scan/schema.js";
@@ -89,6 +90,18 @@ const EnrichedOutputSchema = z.object({
   }),
   specs: CarSpecsSchema,
   features: CarFeaturesSchema,
+  ratingEstimate: z
+    .number()
+    .min(1)
+    .max(5)
+    .nullable()
+    .optional()
+    .transform((value) =>
+      typeof value === "number" && Number.isFinite(value)
+        ? Number(value.toFixed(1))
+        : null,
+    ),
+  ownershipCost: OwnershipCostSchema.optional(),
   pros: z.array(z.string().min(1)).default([]),
   cons: z.array(z.string().min(1)).default([]),
 });
@@ -138,6 +151,14 @@ STRICT PRICING RULES (IDR):
 3. Provide 4–8 observed CASH listing prices in "pricing.samples" (integer IDR, e.g. 215000000) with short notes, plus clean "usedMin", "usedMax", and 2–4 trim "variants".
 4. Include "launchNewRange" (e.g. "267jt - 286jt"), "stillSoldNew" (boolean: is this model family still sold brand new by official ATPM in Indonesia?), and "currentNewOtr" (e.g. "~325jt" or null if discontinued).
 
+RATING & INDONESIAN OWNERSHIP COST:
+- "ratingEstimate": realistic Indonesian buyer/reviewer score from 1.0 to 5.0 (1 decimal, e.g. 4.4) reflecting reliability, value, and market reputation.
+- "ownershipCost": practical Indonesian ownership cost ranges in compact IDR strings:
+  - "taxAnnualIdr": estimasi pajak PKB tahunan (e.g. "Rp 2,8jt - 3,6jt / thn")
+  - "serviceAnnualIdr": estimasi servis rutin berkala per tahun (e.g. "Rp 2,5jt - 4jt / thn")
+  - "fuelMonthlyIdr": estimasi biaya BBM/listrik per bulan asumsi 1.000 km/bln (e.g. "Rp 850rb - 1,1jt / bln")
+  - "notes": 1 short Indonesian note (max 90 chars, e.g. "Pajak progresif & wilayah dapat berbeda").
+
 GENERAL FEATURES (3 groups — status MUST be "standard", "trim_only", or "unavailable"):
 - safety: Airbags, ABS/EBD/VSC/HSA, 360 Camera / BSM / ADAS (TSS / Honda Sensing / Diamond Sense).
 - comfort: Keyless + Push Start, Power Backdoor, Sunroof/Panoramic, Cruise Control / ACC, EPB + Auto Hold, Auto AC.
@@ -165,6 +186,13 @@ Return ONLY a valid JSON object (no commentary) with this exact shape:
     "safety": [{ "name": "Dual Airbags + ASC/HSA", "status": "standard" }],
     "comfort": [{ "name": "Keyless + Push Start", "status": "standard" }],
     "infotainment": [{ "name": "Apple CarPlay / Android Auto", "status": "standard" }]
+  },
+  "ratingEstimate": 4.5,
+  "ownershipCost": {
+    "taxAnnualIdr": "Rp 3,2jt - 4,0jt / thn",
+    "serviceAnnualIdr": "Rp 2,5jt - 4,0jt / thn",
+    "fuelMonthlyIdr": "Rp 900rb - 1,2jt / bln",
+    "notes": "Estimasi Jabodetabek; pajak progresif & gaya berkendara dapat berbeda."
   },
   "pros": ["Suspensi empuk", "Ground clearance 225mm"],
   "cons": ["Tarikan atas santai", "Rem belakang tromol"]
@@ -321,6 +349,8 @@ export function createGeminiCarScanner(options: {
         },
         specs: parsed.specs,
         features: parsed.features,
+        ratingEstimate: parsed.ratingEstimate,
+        ownershipCost: parsed.ownershipCost,
         pros: parsed.pros.slice(0, 4),
         cons: parsed.cons.slice(0, 4),
       };

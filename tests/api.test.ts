@@ -508,6 +508,7 @@ describe("waink-api HTTP seam", () => {
       const { app, redis } = createTestHarness();
 
       for (let i = 1; i <= 15; i += 1) {
+        redis.carCache.clear();
         const res = await app.request("/api/scan", {
           method: "POST",
           headers: {
@@ -521,6 +522,7 @@ describe("waink-api HTTP seam", () => {
         expect(body).toMatchObject({ quotaRemaining: 15 - i });
       }
 
+      redis.carCache.clear();
       const sixteenth = await app.request("/api/scan", {
         method: "POST",
         headers: {
@@ -572,6 +574,7 @@ describe("waink-api HTTP seam", () => {
         },
         body: makeTestImageForm(),
       });
+      redis.carCache.clear();
       const second = await app.request("/api/scan", {
         method: "POST",
         headers: {
@@ -583,6 +586,7 @@ describe("waink-api HTTP seam", () => {
       expect(first.status).toBe(200);
       expect(second.status).toBe(200);
 
+      redis.carCache.clear();
       const third = await app.request("/api/scan", {
         method: "POST",
         headers: {
@@ -604,8 +608,11 @@ describe("waink-api HTTP seam", () => {
         resetAt: "2026-12-16T00:00:00+07:00",
       });
 
-      // Rejected third user should not have a counter created
-      expect(redis.entries.size).toBe(3); // user-a, user-b, global
+      // Rejected third user should not have a primary daily quota counter created
+      const primaryKeys = Array.from(redis.entries.keys()).filter(
+        (key) => key.startsWith("rl:u:") || key.startsWith("rl:global:"),
+      );
+      expect(primaryKeys.length).toBe(3); // user-a, user-b, global
     });
 
     it("preserves CORS headers and Vary: Origin on unexpected 500 errors", async () => {

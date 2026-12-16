@@ -1,7 +1,8 @@
 import * as cheerio from "cheerio";
-import type { SpecFetcher } from "../ports.js";
+import type { CarMetadataFetchResult, SpecFetcher } from "../ports.js";
 import type {
   CarFeatures,
+  CarRating,
   FeatureItem,
   FeatureStatus,
 } from "../scan/schema.js";
@@ -18,6 +19,31 @@ const STATUS_PRIORITY: Record<FeatureStatus, number> = {
   trim_only: 2,
   standard: 3,
 };
+
+const MODEL_SUFFIX_NOISE = new Set([
+  "reborn",
+  "bakpao",
+  "lele",
+  "joker",
+  "gr",
+  "sport",
+  "rs",
+  "hybrid",
+  "turbo",
+  "ultimate",
+  "dakar",
+  "satya",
+  "vrz",
+  "n7x",
+  "prime",
+  "alpha",
+  "gk5",
+  "ge8",
+  "facelift",
+  "all",
+  "new",
+  "grand",
+]);
 
 const FEATURE_MATCHERS: readonly FeatureMatcher[] = [
   // Safety & ADAS
@@ -117,9 +143,8 @@ interface RawSpecPair {
   value: string;
 }
 
-function extractJsonLdPairs($: cheerio.CheerioAPI): RawSpecPair[] {
-  const pairs: RawSpecPair[] = [];
-
+function parseJsonLdBlocks($: cheerio.CheerioAPI): Record<string, unknown>[] {
+  const records: Record<string, unknown>[] = [];
   $('script[type="application/ld+json"]').each((_index, element) => {
     const raw = $(element).text().trim();
     if (!raw) {
@@ -127,32 +152,87 @@ function extractJsonLdPairs($: cheerio.CheerioAPI): RawSpecPair[] {
     }
     try {
       const parsed: unknown = JSON.parse(raw);
-      const objects = Array.isArray(parsed) ? parsed : [parsed];
-      for (const obj of objects) {
-        if (!obj || typeof obj !== "object") {
+      const queue: unknown[] = Array.isArray(parsed) ? [...parsed] : [parsed];
+      while (queue.length > 0) {
+        const current = queue.shift();
+        if (!current || typeof current !== "object") {
           continue;
         }
-        const record = obj as Record<string, unknown>;
-        const props = record.additionalProperty;
-        if (!Array.isArray(props)) {
-          continue;
-        }
-        for (const prop of props) {
-          if (!prop || typeof prop !== "object") {
-            continue;
-          }
-          const item = prop as Record<string, unknown>;
-          if (typeof item.name === "string" && item.value !== undefined) {
-            pairs.push({ name: item.name, value: String(item.value) });
-          }
+        const rec = current as Record<string, unknown>;
+        records.push(rec);
+        if (Array.isArray(rec["@graph"])) {
+          queue.push(...rec["@graph"]);
         }
       }
     } catch {
-      // Ignore invalid JSON-LD blocks gracefully
+      // Ignore malformed JSON-LD blocks gracefully
     }
   });
+  return records;
+}
 
+function extractJsonLdPairs(
+  records: readonly Record<string, unknown>[],
+): RawSpecPair[] {
+  const pairs: RawSpecPair[] = [];
+  for (const record of records) {
+    const props = record.additionalProperty;
+    if (!Array.isArray(props)) {
+      continue;
+    }
+    for (const prop of props) {
+      if (!prop || typeof prop !== "object") {
+        continue;
+      }
+      const item = prop as Record<string, unknown>;
+      if (typeof item.name === "string" && item.value !== undefined) {
+        pairs.push({ name: item.name, value: String(item.value) });
+      }
+    }
+  }
   return pairs;
+}
+
+function extractJsonLdRating(
+  records: readonly Record<string, unknown>[],
+): CarRating | null {
+  for (const record of records) {
+    const agg =
+      record.aggregateRating && typeof record.aggregateRating === "object"
+        ? (record.aggregateRating as Record<string, unknown>)
+        : record["@type"] === "AggregateRating"
+          ? record
+          : null;
+    if (!agg) {
+      continue;
+    }
+    const rawScore = Number(agg.ratingValue);
+    if (!Number.isFinite(rawScore) || rawScore < 1 || rawScore > 5) {
+      continue;
+    }
+    const rawCount =
+      agg.reviewCount !== undefined
+        ? Number(agg.reviewCount)
+        : agg.ratingCount !== undefined
+          ? Number(agg.ratingCount)
+          : NaN;
+    const reviewCount =
+      Number.isFinite(rawCount) && rawCount >= 0
+        ? Math.round(rawCount)
+        : null;
+    const score = Number(rawScore.toFixed(1));
+    const sourceLabel =
+      reviewCount && reviewCount > 0
+        ? `${reviewCount} ulasan Oto.com`
+        : "Oto.com";
+    return {
+      score,
+      reviewCount,
+      source: "oto",
+      sourceLabel,
+    };
+  }
+  return null;
 }
 
 function extractTablePairs($: cheerio.CheerioAPI): RawSpecPair[] {
@@ -186,13 +266,9 @@ function extractTablePairs($: cheerio.CheerioAPI): RawSpecPair[] {
   return pairs;
 }
 
-export function parseSpecHtmlFeatures(html: string): CarFeatures | null {
-  if (!html || html.trim().length === 0) {
-    return null;
-  }
-
-  const $ = cheerio.load(html);
-  const pairs = [...extractJsonLdPairs($), ...extractTablePairs($)];
+function extractFeaturesFromPairs(
+  pairs: readonly RawSpecPair[],
+): CarFeatures | null {
   if (pairs.length === 0) {
     return null;
   }
@@ -237,6 +313,90 @@ export function parseSpecHtmlFeatures(html: string): CarFeatures | null {
   return { safety, comfort, infotainment };
 }
 
+export function parseSpecHtmlFeatures(html: string): CarFeatures | null {
+  if (!html || html.trim().length === 0) {
+    return null;
+  }
+  const $ = cheerio.load(html);
+  const jsonLdRecords = parseJsonLdBlocks($);
+  const pairs = [...extractJsonLdPairs(jsonLdRecords), ...extractTablePairs($)];
+  return extractFeaturesFromPairs(pairs);
+}
+
+export function parseOtoHtmlMetadata(html: string): {
+  features: CarFeatures | null;
+  rating: CarRating | null;
+} {
+  if (!html || html.trim().length === 0) {
+    return { features: null, rating: null };
+  }
+  const $ = cheerio.load(html);
+  const jsonLdRecords = parseJsonLdBlocks($);
+  const pairs = [...extractJsonLdPairs(jsonLdRecords), ...extractTablePairs($)];
+  return {
+    features: extractFeaturesFromPairs(pairs),
+    rating: extractJsonLdRating(jsonLdRecords),
+  };
+}
+
+export function buildOtoCandidateModelSlugs(model: string): string[] {
+  const fullSlug = slugifyAscii(model);
+  if (!fullSlug) {
+    return [];
+  }
+
+  const candidates: string[] = [fullSlug];
+  const parts = fullSlug.split("-").filter(Boolean);
+
+  // Strip known Indonesian generation/trim nicknames (e.g. kijang-innova-reborn -> kijang-innova)
+  const stripped = parts.filter((part) => !MODEL_SUFFIX_NOISE.has(part));
+  if (stripped.length > 0) {
+    const strippedSlug = stripped.join("-");
+    if (!candidates.includes(strippedSlug)) {
+      candidates.push(strippedSlug);
+    }
+  }
+
+  if (parts.length > 2) {
+    const firstTwo = parts.slice(0, 2).join("-");
+    if (!candidates.includes(firstTwo)) {
+      candidates.push(firstTwo);
+    }
+  }
+
+  if (parts.length > 1 && parts[0]) {
+    if (!candidates.includes(parts[0])) {
+      candidates.push(parts[0]);
+    }
+  }
+
+  return candidates.slice(0, 3);
+}
+
+function isValidOtoModelPageUrl(
+  rawUrl: string | undefined,
+  makeSlug: string,
+): string | null {
+  if (!rawUrl) {
+    return null;
+  }
+  try {
+    const parsed = new URL(rawUrl);
+    if (
+      parsed.protocol !== "https:" ||
+      (parsed.hostname !== "www.oto.com" && parsed.hostname !== "oto.com")
+    ) {
+      return null;
+    }
+    if (!parsed.pathname.startsWith(`/mobil-baru/${makeSlug}/`)) {
+      return null;
+    }
+    return `https://www.oto.com${parsed.pathname.replace(/\/+$/, "")}`;
+  } catch {
+    return null;
+  }
+}
+
 export function createLightSpecFetcher(options?: {
   fetchFn?: typeof fetch;
   timeoutMs?: number;
@@ -244,45 +404,120 @@ export function createLightSpecFetcher(options?: {
   const fetchFn = options?.fetchFn ?? fetch;
   const timeoutMs = options?.timeoutMs ?? 3500;
 
-  return {
-    async fetchFeatures(
-      identity: NormalizedCarIdentity,
-    ): Promise<CarFeatures | null> {
-      const makeSlug = slugifyAscii(identity.make);
-      const modelSlug = slugifyAscii(identity.model);
-      const candidateUrls = [
-        `https://www.oto.com/mobil-baru/${makeSlug}/${modelSlug}/spesifikasi`,
-        `https://www.carmudi.co.id/mobil-baru/${makeSlug}/${modelSlug}/`,
-      ];
+  async function fetchHtml(
+    url: string,
+  ): Promise<{ html: string; finalUrl: string } | null> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetchFn(url, {
+        method: "GET",
+        headers: {
+          "User-Agent": "WAiNK-SpecFetcher/1.0 (+https://waink.app)",
+          Accept: "text/html,application/xhtml+xml",
+        },
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        return null;
+      }
+      const html = await response.text();
+      return {
+        html,
+        finalUrl: response.url || url,
+      };
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
 
-      for (const url of candidateUrls) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-        try {
-          const response = await fetchFn(url, {
-            method: "GET",
-            headers: {
-              "User-Agent": "WAiNK-SpecFetcher/1.0 (+https://waink.app)",
-              Accept: "text/html,application/xhtml+xml",
-            },
-            signal: controller.signal,
-          });
-          if (!response.ok) {
-            continue;
+  async function fetchMetadata(
+    identity: NormalizedCarIdentity,
+  ): Promise<CarMetadataFetchResult> {
+    const makeSlug = slugifyAscii(identity.make);
+    const modelCandidates = buildOtoCandidateModelSlugs(identity.model);
+
+    let verifiedOtoUrl: string | null = null;
+    let rating: CarRating | null = null;
+    let features: CarFeatures | null = null;
+
+    if (makeSlug && modelCandidates.length > 0) {
+      // 1. Resolve canonical Oto.com model page (HTTP 200 + JSON-LD AggregateRating)
+      for (const candidateSlug of modelCandidates) {
+        const modelUrl = `https://www.oto.com/mobil-baru/${makeSlug}/${candidateSlug}`;
+        const page = await fetchHtml(modelUrl);
+        if (!page) {
+          continue;
+        }
+        const safeUrl = isValidOtoModelPageUrl(page.finalUrl, makeSlug);
+        if (!safeUrl) {
+          continue;
+        }
+        verifiedOtoUrl = safeUrl;
+        const parsed = parseOtoHtmlMetadata(page.html);
+        rating = parsed.rating;
+        features = parsed.features;
+        break;
+      }
+
+      // 2. If features weren't on main page, fetch /spesifikasi on verified or primary slug
+      if (!features) {
+        const specUrl = verifiedOtoUrl
+          ? `${verifiedOtoUrl}/spesifikasi`
+          : `https://www.oto.com/mobil-baru/${makeSlug}/${modelCandidates[0]}/spesifikasi`;
+        const specPage = await fetchHtml(specUrl);
+        if (specPage) {
+          const parsed = parseOtoHtmlMetadata(specPage.html);
+          features = parsed.features;
+          if (!rating && parsed.rating) {
+            rating = parsed.rating;
           }
-          const html = await response.text();
-          const parsed = parseSpecHtmlFeatures(html);
-          if (parsed) {
-            return parsed;
+          if (!verifiedOtoUrl) {
+            const safeSpecUrl = isValidOtoModelPageUrl(
+              specPage.finalUrl,
+              makeSlug,
+            );
+            if (safeSpecUrl) {
+              verifiedOtoUrl = safeSpecUrl.replace(/\/spesifikasi$/, "");
+            }
           }
-        } catch {
-          // Automatic fallback to Gemini Search Grounding on timeout or network error
-        } finally {
-          clearTimeout(timeoutId);
         }
       }
 
-      return null;
+      // 3. Fallback to Carmudi for feature table if still missing
+      if (!features) {
+        const carmudiUrl = `https://www.carmudi.co.id/mobil-baru/${makeSlug}/${modelCandidates[0]}/`;
+        const carmudiPage = await fetchHtml(carmudiUrl);
+        if (carmudiPage) {
+          features = parseSpecHtmlFeatures(carmudiPage.html);
+        }
+      }
+    }
+
+    // 4. If Oto.com model URL did not verify, fall back to targeted Google site search
+    if (!verifiedOtoUrl) {
+      const fallbackQuery = encodeURIComponent(
+        `site:oto.com ${identity.make} ${identity.model} spesifikasi review`.trim(),
+      );
+      verifiedOtoUrl = `https://www.google.com/search?q=${fallbackQuery}`;
+    }
+
+    return {
+      features,
+      rating,
+      verifiedOtoUrl,
+    };
+  }
+
+  return {
+    fetchMetadata,
+    async fetchFeatures(
+      identity: NormalizedCarIdentity,
+    ): Promise<CarFeatures | null> {
+      const metadata = await fetchMetadata(identity);
+      return metadata.features;
     },
   };
 }

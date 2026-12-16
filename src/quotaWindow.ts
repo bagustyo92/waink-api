@@ -61,6 +61,15 @@ export function buildQuotaKeys(emailHash: string, now: Date): QuotaKeys {
   };
 }
 
+export function buildVisionGuardKeys(emailHash: string, now: Date): QuotaKeys {
+  const window = getWibQuotaWindow(now);
+  return {
+    userKey: `rl:vis:u:${emailHash}:${window.dateKey}`,
+    globalKey: `rl:vis:global:${window.dateKey}`,
+    window,
+  };
+}
+
 export function computeQuotaSnapshot(params: {
   userCount: number;
   globalCount: number;

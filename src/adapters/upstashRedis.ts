@@ -2,10 +2,15 @@ import { Redis } from "@upstash/redis";
 import type {
   ConsumeQuotaParams,
   ConsumeQuotaResult,
+  RateBucketResult,
   RedisStore,
   RefreshCooldownResult,
+  SessionRecord,
 } from "../ports.js";
 import { CarProfileDataSchema, type CarProfileData } from "../scan/schema.js";
+
+const CAR_CACHE_KEY_PREFIX = "car:v2:";
+const SESSION_KEY_PREFIX = "sess:";
 
 const ATOMIC_DUAL_RATE_LIMIT_LUA = `
 local userKey = KEYS[1]
@@ -53,6 +58,24 @@ end
 return {0, remaining}
 `;
 
+const ATOMIC_RATE_BUCKET_LUA = `
+local bucketKey = KEYS[1]
+local limit = tonumber(ARGV[1])
+local ttl = tonumber(ARGV[2])
+
+local current = tonumber(redis.call('GET', bucketKey) or '0')
+if current >= limit then
+  return {0, current}
+end
+
+local nextCount = redis.call('INCR', bucketKey)
+if nextCount == 1 or redis.call('TTL', bucketKey) < 0 then
+  redis.call('EXPIRE', bucketKey, ttl)
+end
+
+return {1, nextCount}
+`;
+
 function toNonNegativeInt(raw: unknown): number {
   if (typeof raw === "number" && Number.isFinite(raw)) {
     return Math.max(0, Math.floor(raw));
@@ -62,6 +85,36 @@ function toNonNegativeInt(raw: unknown): number {
     return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
   }
   return 0;
+}
+
+function parseSessionRecord(raw: unknown): SessionRecord | null {
+  if (!raw) {
+    return null;
+  }
+  let candidate: unknown = raw;
+  if (typeof raw === "string") {
+    try {
+      candidate = JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+  if (typeof candidate !== "object" || candidate === null) {
+    return null;
+  }
+  const record = candidate as Record<string, unknown>;
+  if (
+    typeof record.emailHash === "string" &&
+    record.emailHash.length > 0 &&
+    typeof record.createdAt === "string" &&
+    record.createdAt.length > 0
+  ) {
+    return {
+      emailHash: record.emailHash,
+      createdAt: record.createdAt,
+    };
+  }
+  return null;
 }
 
 export function createUpstashRedisStore(params: {
@@ -131,7 +184,7 @@ export function createUpstashRedisStore(params: {
     },
 
     async getCarProfile(slug: string): Promise<CarProfileData | null> {
-      const raw = await redis.get<unknown>(`car:${slug}`);
+      const raw = await redis.get<unknown>(`${CAR_CACHE_KEY_PREFIX}${slug}`);
       if (!raw) {
         return null;
       }
@@ -154,9 +207,13 @@ export function createUpstashRedisStore(params: {
       profile: CarProfileData,
       ttlSeconds: number,
     ): Promise<void> {
-      await redis.set(`car:${slug}`, JSON.stringify(profile), {
-        ex: ttlSeconds,
-      });
+      await redis.set(
+        `${CAR_CACHE_KEY_PREFIX}${slug}`,
+        JSON.stringify(profile),
+        {
+          ex: ttlSeconds,
+        },
+      );
     },
 
     async acquireRefreshCooldown(
@@ -177,6 +234,54 @@ export function createUpstashRedisStore(params: {
 
     async releaseRefreshCooldown(slug: string): Promise<void> {
       await redis.del(`rl:ref:${slug}`);
+    },
+
+    async createSession(
+      tokenHash: string,
+      record: SessionRecord,
+      ttlSeconds: number,
+    ): Promise<void> {
+      await redis.set(
+        `${SESSION_KEY_PREFIX}${tokenHash}`,
+        JSON.stringify(record),
+        {
+          ex: ttlSeconds,
+        },
+      );
+    },
+
+    async getAndTouchSession(
+      tokenHash: string,
+      ttlSeconds: number,
+    ): Promise<SessionRecord | null> {
+      const key = `${SESSION_KEY_PREFIX}${tokenHash}`;
+      const raw = await redis.get<unknown>(key);
+      const parsed = parseSessionRecord(raw);
+      if (!parsed) {
+        return null;
+      }
+      await redis.expire(key, ttlSeconds);
+      return parsed;
+    },
+
+    async deleteSession(tokenHash: string): Promise<void> {
+      await redis.del(`${SESSION_KEY_PREFIX}${tokenHash}`);
+    },
+
+    async consumeRateBucket(
+      key: string,
+      limit: number,
+      ttlSeconds: number,
+    ): Promise<RateBucketResult> {
+      const result = await redis.eval<[number, number], [number, number]>(
+        ATOMIC_RATE_BUCKET_LUA,
+        [key],
+        [limit, ttlSeconds],
+      );
+      return {
+        allowed: Number(result[0]) === 1,
+        count: toNonNegativeInt(result[1]),
+      };
     },
   };
 }

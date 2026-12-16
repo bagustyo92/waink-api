@@ -243,7 +243,7 @@ describe("Production hardening E2E, CORS matrix & UU PDP privacy audit", () => {
     });
     expect(getEnrichCalls()).toBe(1);
 
-    // 3. Second authenticated scan -> 200 cache hit (zero extra Gemini enrich call)
+    // 3. Second authenticated scan -> 200 cache hit (zero extra Gemini enrich call & quota intact!)
     const secondScan = await app.request("/api/scan", {
       method: "POST",
       headers: {
@@ -261,12 +261,30 @@ describe("Production hardening E2E, CORS matrix & UU PDP privacy audit", () => {
     expect(secondBody).toMatchObject({
       status: "FOUND",
       source: "cache",
-      quotaRemaining: 0,
+      quotaRemaining: 1,
       dailyLimit: 2,
     });
     expect(getEnrichCalls()).toBe(1);
 
-    // 4. Third scan -> 429 rate-limit exceeded with exact CORS headers
+    // 4. Another fresh scan (cache miss) consumes final remaining quota (1 -> 0)
+    redis.profiles.clear();
+    const freshSecond = await app.request("/api/scan", {
+      method: "POST",
+      headers: {
+        Origin: PROD_ORIGIN,
+        Authorization: `Bearer ${TEST_JWT}`,
+      },
+      body: makeImageForm(),
+    });
+    expect(freshSecond.status).toBe(200);
+    expect(await freshSecond.json()).toMatchObject({
+      status: "FOUND",
+      source: "fresh",
+      quotaRemaining: 0,
+    });
+
+    // 5. Next fresh scan -> 429 rate-limit exceeded with exact CORS headers
+    redis.profiles.clear();
     const thirdScan = await app.request("/api/scan", {
       method: "POST",
       headers: {

@@ -62,12 +62,30 @@ export const QuickLinksSchema = z.object({
 });
 export type QuickLinks = z.infer<typeof QuickLinksSchema>;
 
+export const CarRatingSchema = z.object({
+  score: z.number().min(1).max(5),
+  reviewCount: z.number().int().nonnegative().nullable(),
+  source: z.enum(["oto", "ai"]),
+  sourceLabel: z.string().min(1).max(60),
+});
+export type CarRating = z.infer<typeof CarRatingSchema>;
+
+export const OwnershipCostSchema = z.object({
+  taxAnnualIdr: z.string().min(1).max(80),
+  serviceAnnualIdr: z.string().min(1).max(80),
+  fuelMonthlyIdr: z.string().min(1).max(80),
+  notes: z.string().max(180).nullable().optional(),
+});
+export type OwnershipCost = z.infer<typeof OwnershipCostSchema>;
+
 export const CarProfileDataSchema = z.object({
   slug: z.string().min(1),
   identity: CarIdentitySchema,
   pricingIdr: PricingIdrSchema,
   specs: CarSpecsSchema,
   features: CarFeaturesSchema,
+  rating: CarRatingSchema.optional(),
+  ownershipCost: OwnershipCostSchema.optional(),
   pros: z.array(z.string().min(1)).max(4),
   cons: z.array(z.string().min(1)).max(4),
   quickLinks: QuickLinksSchema,

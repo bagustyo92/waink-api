@@ -1,5 +1,6 @@
 import type {
   CarMarketEnricher,
+  CarMetadataFetchResult,
   CarVisionIdentifier,
   Clock,
   Logger,
@@ -7,6 +8,7 @@ import type {
   ScanImagePayload,
   SpecFetcher,
 } from "../ports.js";
+import type { QuotaSnapshot } from "../quotaWindow.js";
 import { filterCashPricing } from "./priceFilter.js";
 import { buildMarketplaceQuickLinks } from "./quickLinks.js";
 import {
@@ -14,6 +16,7 @@ import {
   type CarFeatures,
   type CarIdentity,
   type CarProfileData,
+  type CarRating,
   type FeatureItem,
 } from "./schema.js";
 import {
@@ -28,7 +31,12 @@ export const UNKNOWN_CONFIDENCE_THRESHOLD = 0.55;
 function extractSafeHttpStatus(err: unknown): number | undefined {
   if (typeof err === "object" && err !== null && "status" in err) {
     const status = (err as { status?: unknown }).status;
-    if (typeof status === "number" && Number.isInteger(status) && status >= 100 && status <= 599) {
+    if (
+      typeof status === "number" &&
+      Number.isInteger(status) &&
+      status >= 100 &&
+      status <= 599
+    ) {
       return status;
     }
   }
@@ -53,6 +61,33 @@ export class UpstreamServiceError extends Error {
   }
 }
 
+export class QuotaExceededError extends Error {
+  public readonly scope: "user" | "global";
+  public readonly quota: QuotaSnapshot;
+  public readonly secondsUntilReset: number;
+  public readonly publicMessage: string;
+
+  constructor(params: {
+    scope: "user" | "global";
+    quota: QuotaSnapshot;
+    secondsUntilReset: number;
+    publicMessage: string;
+  }) {
+    super(params.publicMessage);
+    this.name = "QuotaExceededError";
+    this.scope = params.scope;
+    this.quota = params.quota;
+    this.secondsUntilReset = params.secondsUntilReset;
+    this.publicMessage = params.publicMessage;
+  }
+}
+
+export interface ScanQuotaGate {
+  beforeVision?: () => Promise<void>;
+  beforeEnrichment?: () => Promise<QuotaSnapshot>;
+  getCurrentQuota?: () => Promise<QuotaSnapshot>;
+}
+
 export interface ScanOrchestratorDeps {
   vision: CarVisionIdentifier;
   enricher: CarMarketEnricher;
@@ -74,6 +109,16 @@ export type ScanInput =
       slug: string;
       identity?: CarIdentity;
       forceRefresh: true;
+    }
+  | {
+      kind: "manual_lookup";
+      make: string;
+      model: string;
+      generation: string;
+      yearStart: number;
+      yearEnd: number;
+      bodyType: string;
+      forceRefresh: boolean;
     };
 
 export type ScanOutcome =
@@ -82,11 +127,13 @@ export type ScanOutcome =
       source: "cache" | "fresh";
       profile: CarProfileData;
       refreshCooldownSeconds?: number;
+      quota?: QuotaSnapshot;
     }
   | {
       status: "UNKNOWN";
       reason: "not_a_car" | "low_confidence";
       confidence: number;
+      quota?: QuotaSnapshot;
     };
 
 function withLiveConfidence(
@@ -160,6 +207,29 @@ function mergeFeatures(
   };
 }
 
+function resolveCarRating(
+  otoRating: CarRating | null,
+  aiEstimate: number | null | undefined,
+): CarRating | undefined {
+  if (otoRating) {
+    return otoRating;
+  }
+  if (
+    typeof aiEstimate === "number" &&
+    Number.isFinite(aiEstimate) &&
+    aiEstimate >= 1 &&
+    aiEstimate <= 5
+  ) {
+    return {
+      score: Number(aiEstimate.toFixed(1)),
+      reviewCount: null,
+      source: "ai",
+      sourceLabel: "Est. AI",
+    };
+  }
+  return undefined;
+}
+
 function parseYearRangeBounds(
   yearRange: string,
   slugHint?: string,
@@ -199,10 +269,23 @@ function parseYearRangeBounds(
 
 export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
   return {
-    async scan(input: ScanInput): Promise<ScanOutcome> {
+    async scan(
+      input: ScanInput,
+      quotaGate?: ScanQuotaGate,
+    ): Promise<ScanOutcome> {
       let identity: NormalizedCarIdentity;
 
-      if (input.kind === "slug_refresh") {
+      if (input.kind === "manual_lookup") {
+        identity = normalizeCarIdentity({
+          make: input.make,
+          model: input.model,
+          generation: input.generation,
+          yearStart: input.yearStart,
+          yearEnd: input.yearEnd,
+          bodyType: input.bodyType,
+          confidence: 1,
+        });
+      } else if (input.kind === "slug_refresh") {
         let sourceIdentity = input.identity;
         if (!sourceIdentity) {
           const existing = await deps.redis.getCarProfile(input.slug);
@@ -210,10 +293,12 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
         }
         if (!sourceIdentity) {
           deps.logger.info("scan_slug_refresh_unknown", { slug: input.slug });
+          const quota = await quotaGate?.getCurrentQuota?.();
           return {
             status: "UNKNOWN",
             reason: "low_confidence",
             confidence: 0,
+            ...(quota ? { quota } : {}),
           };
         }
         const { yearStart, yearEnd } = parseYearRangeBounds(
@@ -238,13 +323,17 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
 
         let visionResult;
         try {
-          visionResult = await deps.vision.identify(image);
-        } catch (err) {
-          throw new UpstreamServiceError(
-            "vision",
-            "Layanan identifikasi AI sedang tidak tersedia. Silakan coba lagi.",
-            err,
-          );
+          // Soft Vision abuse guard runs before calling Gemini Vision (Redis errors bubble as 500, not 502)
+          await quotaGate?.beforeVision?.();
+          try {
+            visionResult = await deps.vision.identify(image);
+          } catch (err) {
+            throw new UpstreamServiceError(
+              "vision",
+              "Layanan identifikasi AI sedang tidak tersedia. Silakan coba lagi.",
+              err,
+            );
+          }
         } finally {
           image.bytes.fill(0);
           image = null;
@@ -266,10 +355,12 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
             reason,
             confidence: displayConfidence,
           });
+          const quota = await quotaGate?.getCurrentQuota?.();
           return {
             status: "UNKNOWN",
             reason,
             confidence: displayConfidence,
+            ...(quota ? { quota } : {}),
           };
         }
 
@@ -284,11 +375,16 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
       if (!input.forceRefresh) {
         const cached = await deps.redis.getCarProfile(identity.slug);
         if (cached) {
-          deps.logger.info("scan_cache_hit", { slug: identity.slug });
+          deps.logger.info("scan_cache_hit", {
+            slug: identity.slug,
+            kind: input.kind,
+          });
+          const quota = await quotaGate?.getCurrentQuota?.();
           return {
             status: "FOUND",
             source: "cache",
             profile: withLiveConfidence(cached, identity.confidence),
+            ...(quota ? { quota } : {}),
           };
         }
       } else {
@@ -303,11 +399,13 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
               slug: identity.slug,
               ttlRemainingSeconds: cooldown.ttlRemainingSeconds,
             });
+            const quota = await quotaGate?.getCurrentQuota?.();
             return {
               status: "FOUND",
               source: "cache",
               refreshCooldownSeconds: cooldown.ttlRemainingSeconds,
               profile: withLiveConfidence(cached, identity.confidence),
+              ...(quota ? { quota } : {}),
             };
           }
           // If cached profile was evicted despite cooldown key, fall through to rebuild cleanly.
@@ -316,22 +414,34 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
         }
       }
 
-      // Step 2: Hybrid Enrichment (optional lightweight cheerio spec fetch + Gemini Search Grounding)
+      // Step 2: Hybrid Enrichment — Primary daily quota is ONLY consumed on cache miss / valid refresh!
       try {
-        let supplementalFeatures: CarFeatures | null = null;
+        const updatedQuota = await quotaGate?.beforeEnrichment?.();
+
+        let metadata: CarMetadataFetchResult = {
+          features: null,
+          rating: null,
+          verifiedOtoUrl: null,
+        };
         if (deps.specFetcher) {
           try {
-            supplementalFeatures =
-              await deps.specFetcher.fetchFeatures(identity);
+            if (deps.specFetcher.fetchMetadata) {
+              metadata = await deps.specFetcher.fetchMetadata(identity);
+            } else {
+              metadata = {
+                features: await deps.specFetcher.fetchFeatures(identity),
+                rating: null,
+                verifiedOtoUrl: null,
+              };
+            }
           } catch {
             deps.logger.warn("spec_fetch_fallback", { slug: identity.slug });
-            supplementalFeatures = null;
           }
         }
 
         let enriched;
         try {
-          enriched = await deps.enricher.enrich(identity, supplementalFeatures);
+          enriched = await deps.enricher.enrich(identity, metadata.features);
         } catch (err) {
           throw new UpstreamServiceError(
             "enrichment",
@@ -349,7 +459,11 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
 
         const mergedFeatures = mergeFeatures(
           enriched.features,
-          supplementalFeatures,
+          metadata.features,
+        );
+        const resolvedRating = resolveCarRating(
+          metadata.rating,
+          enriched.ratingEstimate,
         );
 
         const profile = CarProfileDataSchema.parse({
@@ -372,9 +486,16 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
           },
           specs: enriched.specs,
           features: mergedFeatures,
+          ...(resolvedRating ? { rating: resolvedRating } : {}),
+          ...(enriched.ownershipCost
+            ? { ownershipCost: enriched.ownershipCost }
+            : {}),
           pros: enriched.pros.slice(0, 4),
           cons: enriched.cons.slice(0, 4),
-          quickLinks: buildMarketplaceQuickLinks(identity),
+          quickLinks: buildMarketplaceQuickLinks(
+            identity,
+            metadata.verifiedOtoUrl,
+          ),
           updatedAt: deps.clock().toISOString(),
         });
 
@@ -386,6 +507,7 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
 
         deps.logger.info("scan_fresh", {
           slug: identity.slug,
+          kind: input.kind,
           forceRefresh: input.forceRefresh,
         });
 
@@ -393,6 +515,7 @@ export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
           status: "FOUND",
           source: "fresh",
           profile,
+          ...(updatedQuota ? { quota: updatedQuota } : {}),
         };
       } catch (err) {
         if (acquiredCooldown) {
