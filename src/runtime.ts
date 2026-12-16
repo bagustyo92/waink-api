@@ -1,4 +1,6 @@
+import { createGeminiCarScanner } from "./adapters/geminiScanner.js";
 import { createGoogleTokenVerifier } from "./adapters/googleVerifier.js";
+import { createLightSpecFetcher } from "./adapters/specFetcher.js";
 import { createUpstashRedisStore } from "./adapters/upstashRedis.js";
 import { createApp } from "./app.js";
 import { loadRuntimeConfig, type RuntimeConfig } from "./config.js";
@@ -13,11 +15,18 @@ export function createRuntimeApp(
     url: config.upstashRedisRestUrl,
     token: config.upstashRedisRestToken,
   });
+  const { vision, enricher } = createGeminiCarScanner({
+    apiKey: config.geminiApiKey,
+  });
+  const specFetcher = createLightSpecFetcher();
 
   const app = createApp({
     config,
     tokenVerifier,
     redis,
+    vision,
+    enricher,
+    specFetcher,
   });
 
   return { app, config };

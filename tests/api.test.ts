@@ -3,13 +3,17 @@ import { createApp } from "../src/app.js";
 import type {
   ApiConfig,
   AppDependencies,
+  CarMarketEnricher,
+  CarVisionIdentifier,
   ConsumeQuotaParams,
   ConsumeQuotaResult,
   GoogleTokenVerifier,
   Logger,
   RedisStore,
+  RefreshCooldownResult,
   VerifiedTokenClaims,
 } from "../src/ports.js";
+import type { CarProfileData } from "../src/scan/schema.js";
 
 const DEFAULT_CONFIG: ApiConfig = {
   corsOrigins: ["http://localhost:5173", "https://waink-web.vercel.app"],
@@ -21,6 +25,61 @@ const DEFAULT_CONFIG: ApiConfig = {
 
 const FIXED_NOW = new Date("2026-12-15T05:00:00Z"); // 2026-12-15 12:00:00 WIB
 
+const TINY_JPEG_BYTES = new Uint8Array([
+  0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xff,
+  0xd9,
+]);
+
+function makeTestImageForm(): FormData {
+  const form = new FormData();
+  form.append(
+    "image",
+    new Blob([TINY_JPEG_BYTES], { type: "image/jpeg" }),
+    "car.jpg",
+  );
+  return form;
+}
+
+const DEFAULT_VISION: CarVisionIdentifier = {
+  identify: async () => ({
+    isCar: true,
+    make: "Mitsubishi",
+    model: "Xpander Cross",
+    generation: "Gen 1",
+    yearStart: 2019,
+    yearEnd: 2022,
+    bodyType: "Low SUV",
+    confidence: 0.92,
+  }),
+};
+
+const DEFAULT_ENRICHER: CarMarketEnricher = {
+  enrich: async () => ({
+    pricing: {
+      fallbackMin: 195_000_000,
+      fallbackMax: 245_000_000,
+      samples: [{ priceIdr: 220_000_000, note: "Cash" }],
+      variants: [{ label: "AT Premium", min: 215_000_000, max: 245_000_000 }],
+      launchNewRange: "267jt - 286jt",
+      stillSoldNew: true,
+      currentNewOtr: "~325jt",
+    },
+    specs: {
+      engine: "1.5L Bensin",
+      transmission: "MT/AT",
+      seats: 7,
+      fuelEconomy: "12-15 km/L",
+    },
+    features: {
+      safety: [{ name: "Dual Airbags", status: "standard" }],
+      comfort: [{ name: "Keyless + Push Start", status: "standard" }],
+      infotainment: [{ name: "CarPlay / Android Auto", status: "standard" }],
+    },
+    pros: ["Suspensi empuk"],
+    cons: ["Tarikan atas santai"],
+  }),
+};
+
 interface FakeRedisRecord {
   count: number;
   ttlSeconds: number;
@@ -28,6 +87,7 @@ interface FakeRedisRecord {
 
 class InMemoryRedisStore implements RedisStore {
   public readonly entries = new Map<string, FakeRedisRecord>();
+  public readonly carCache = new Map<string, CarProfileData>();
   public healthy = true;
   public throwOnPing = false;
 
@@ -66,6 +126,23 @@ class InMemoryRedisStore implements RedisStore {
 
     return { allowed: true, userCount: nextUser, globalCount: nextGlobal };
   }
+
+  async getCarProfile(slug: string): Promise<CarProfileData | null> {
+    return this.carCache.get(`car:${slug}`) ?? null;
+  }
+
+  async setCarProfile(slug: string, profile: CarProfileData): Promise<void> {
+    this.carCache.set(`car:${slug}`, profile);
+  }
+
+  async acquireRefreshCooldown(
+    _slug: string,
+    ttlSeconds: number,
+  ): Promise<RefreshCooldownResult> {
+    return { acquired: true, ttlRemainingSeconds: ttlSeconds };
+  }
+
+  async releaseRefreshCooldown(_slug: string): Promise<void> {}
 }
 
 interface LogEntry {
@@ -107,6 +184,8 @@ function createTestHarness(overrides?: {
     config: { ...DEFAULT_CONFIG, ...overrides?.config },
     tokenVerifier,
     redis,
+    vision: DEFAULT_VISION,
+    enricher: DEFAULT_ENRICHER,
     clock: () => overrides?.now ?? FIXED_NOW,
     logger,
   };
@@ -379,7 +458,7 @@ describe("waink-api HTTP seam", () => {
     });
   });
 
-  describe("POST /api/scan stub and Upstash Redis dual rate limiter", () => {
+  describe("POST /api/scan and Upstash Redis dual rate limiter", () => {
     it("increments hashed-email and global Redis keys with 24h TTL and writes zero PII", async () => {
       const { app, redis, logs } = createTestHarness();
 
@@ -388,9 +467,8 @@ describe("waink-api HTTP seam", () => {
         headers: {
           Origin: "http://localhost:5173",
           Authorization: "Bearer valid-token",
-          "Content-Type": "application/json",
         },
-        body: JSON.stringify({ probe: true }),
+        body: makeTestImageForm(),
       });
 
       expect(res.status).toBe(200);
@@ -398,8 +476,8 @@ describe("waink-api HTTP seam", () => {
       expect(res.headers.get("Vary")).toContain("Origin");
 
       const body = await res.json();
-      expect(body).toEqual({
-        status: "STUB",
+      expect(body).toMatchObject({
+        status: "FOUND",
         quotaRemaining: 14,
         dailyLimit: 15,
         resetAt: "2026-12-16T00:00:00+07:00",
@@ -436,6 +514,7 @@ describe("waink-api HTTP seam", () => {
             Origin: "https://waink-web.vercel.app",
             Authorization: "Bearer valid-token",
           },
+          body: makeTestImageForm(),
         });
         expect(res.status).toBe(200);
         const body = await res.json();
@@ -448,6 +527,7 @@ describe("waink-api HTTP seam", () => {
           Origin: "https://waink-web.vercel.app",
           Authorization: "Bearer valid-token",
         },
+        body: makeTestImageForm(),
       });
 
       expect(sixteenth.status).toBe(429);
@@ -490,6 +570,7 @@ describe("waink-api HTTP seam", () => {
           Origin: "http://localhost:5173",
           Authorization: "Bearer user-a",
         },
+        body: makeTestImageForm(),
       });
       const second = await app.request("/api/scan", {
         method: "POST",
@@ -497,6 +578,7 @@ describe("waink-api HTTP seam", () => {
           Origin: "http://localhost:5173",
           Authorization: "Bearer user-b",
         },
+        body: makeTestImageForm(),
       });
       expect(first.status).toBe(200);
       expect(second.status).toBe(200);
@@ -507,6 +589,7 @@ describe("waink-api HTTP seam", () => {
           Origin: "http://localhost:5173",
           Authorization: "Bearer user-c",
         },
+        body: makeTestImageForm(),
       });
 
       expect(third.status).toBe(429);
@@ -539,6 +622,7 @@ describe("waink-api HTTP seam", () => {
           Origin: "http://localhost:5173",
           Authorization: "Bearer valid-token",
         },
+        body: makeTestImageForm(),
       });
 
       expect(res.status).toBe(500);
@@ -572,6 +656,7 @@ describe("waink-api HTTP seam", () => {
           Origin: "http://localhost:5173",
           Authorization: "Bearer valid-token",
         },
+        body: makeTestImageForm(),
       });
 
       expect(res.status).toBe(200);

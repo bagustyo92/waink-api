@@ -1,0 +1,291 @@
+import type {
+  CarMarketEnricher,
+  CarVisionIdentifier,
+  Clock,
+  Logger,
+  RedisStore,
+  ScanImagePayload,
+  SpecFetcher,
+} from "../ports.js";
+import { filterCashPricing } from "./priceFilter.js";
+import { buildMarketplaceQuickLinks } from "./quickLinks.js";
+import {
+  CarProfileDataSchema,
+  type CarFeatures,
+  type CarProfileData,
+  type FeatureItem,
+} from "./schema.js";
+import { normalizeCarIdentity } from "./slug.js";
+
+export const CAR_CACHE_TTL_SECONDS = 2_592_000; // 30 days
+export const REFRESH_COOLDOWN_SECONDS = 3_600; // 1 hour
+export const UNKNOWN_CONFIDENCE_THRESHOLD = 0.55;
+
+export interface ScanOrchestratorDeps {
+  vision: CarVisionIdentifier;
+  enricher: CarMarketEnricher;
+  specFetcher?: SpecFetcher;
+  redis: RedisStore;
+  clock: Clock;
+  logger: Logger;
+}
+
+export interface ScanInput {
+  /** Transfers ownership of the ephemeral image bytes so Step 1 drops them immediately on completion. */
+  consumeImage(): ScanImagePayload | null;
+  forceRefresh: boolean;
+}
+
+export type ScanOutcome =
+  | {
+      status: "FOUND";
+      source: "cache" | "fresh";
+      profile: CarProfileData;
+      refreshCooldownSeconds?: number;
+    }
+  | {
+      status: "UNKNOWN";
+      reason: "not_a_car" | "low_confidence";
+      confidence: number;
+    };
+
+function withLiveConfidence(
+  cached: CarProfileData,
+  confidence: number,
+): CarProfileData {
+  return {
+    ...cached,
+    identity: {
+      ...cached.identity,
+      confidence,
+    },
+  };
+}
+
+function tokenizeFeatureName(name: string): string[] {
+  return name
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((token) => token.length >= 3);
+}
+
+function hasOverlappingFeature(
+  existingItems: readonly FeatureItem[],
+  candidateName: string,
+): boolean {
+  const candidateTokens = tokenizeFeatureName(candidateName);
+  if (candidateTokens.length === 0) {
+    return false;
+  }
+
+  return existingItems.some((item) => {
+    const existingLower = item.name.toLowerCase();
+    const candidateLower = candidateName.toLowerCase();
+    if (existingLower === candidateLower) {
+      return true;
+    }
+    const existingTokens = new Set(tokenizeFeatureName(item.name));
+    return candidateTokens.some((token) => existingTokens.has(token));
+  });
+}
+
+function mergeFeatureGroup(
+  grounded: readonly FeatureItem[],
+  supplemental: readonly FeatureItem[],
+): FeatureItem[] {
+  // Keep generation-aware Gemini Search Grounding items primary; append non-overlapping spec-sheet items.
+  const merged = [...grounded];
+  for (const item of supplemental) {
+    if (!hasOverlappingFeature(merged, item.name)) {
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
+function mergeFeatures(
+  grounded: CarFeatures,
+  supplemental: CarFeatures | null,
+): CarFeatures {
+  if (!supplemental) {
+    return grounded;
+  }
+  return {
+    safety: mergeFeatureGroup(grounded.safety, supplemental.safety),
+    comfort: mergeFeatureGroup(grounded.comfort, supplemental.comfort),
+    infotainment: mergeFeatureGroup(
+      grounded.infotainment,
+      supplemental.infotainment,
+    ),
+  };
+}
+
+export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
+  return {
+    async scan(input: ScanInput): Promise<ScanOutcome> {
+      // Step 1: Gemini Vision (exterior body only) — zero & drop image buffer immediately after Step 1
+      let image: ScanImagePayload | null = input.consumeImage();
+      if (!image) {
+        throw new Error("Missing ephemeral image buffer for Step 1 Vision.");
+      }
+
+      let visionResult;
+      try {
+        visionResult = await deps.vision.identify(image);
+      } finally {
+        image.bytes.fill(0);
+        image = null;
+      }
+
+      const rawConfidence = Math.max(0, Math.min(1, visionResult.confidence));
+      const displayConfidence = Number(rawConfidence.toFixed(2));
+      const hasIdentityText =
+        visionResult.make.trim().length > 0 &&
+        visionResult.model.trim().length > 0;
+
+      if (
+        !visionResult.isCar ||
+        rawConfidence < UNKNOWN_CONFIDENCE_THRESHOLD ||
+        !hasIdentityText
+      ) {
+        const reason = visionResult.isCar ? "low_confidence" : "not_a_car";
+        deps.logger.info("scan_unknown", {
+          reason,
+          confidence: displayConfidence,
+        });
+        return {
+          status: "UNKNOWN",
+          reason,
+          confidence: displayConfidence,
+        };
+      }
+
+      const identity = normalizeCarIdentity({
+        ...visionResult,
+        confidence: displayConfidence,
+      });
+
+      let acquiredCooldown = false;
+
+      if (!input.forceRefresh) {
+        const cached = await deps.redis.getCarProfile(identity.slug);
+        if (cached) {
+          deps.logger.info("scan_cache_hit", { slug: identity.slug });
+          return {
+            status: "FOUND",
+            source: "cache",
+            profile: withLiveConfidence(cached, identity.confidence),
+          };
+        }
+      } else {
+        const cooldown = await deps.redis.acquireRefreshCooldown(
+          identity.slug,
+          REFRESH_COOLDOWN_SECONDS,
+        );
+        if (!cooldown.acquired) {
+          const cached = await deps.redis.getCarProfile(identity.slug);
+          if (cached) {
+            deps.logger.info("scan_refresh_cooldown", {
+              slug: identity.slug,
+              ttlRemainingSeconds: cooldown.ttlRemainingSeconds,
+            });
+            return {
+              status: "FOUND",
+              source: "cache",
+              refreshCooldownSeconds: cooldown.ttlRemainingSeconds,
+              profile: withLiveConfidence(cached, identity.confidence),
+            };
+          }
+          // If cached profile was evicted despite cooldown key, fall through to rebuild cleanly.
+        } else {
+          acquiredCooldown = true;
+        }
+      }
+
+      // Step 2: Hybrid Enrichment (optional lightweight cheerio spec fetch + Gemini Search Grounding)
+      try {
+        let supplementalFeatures: CarFeatures | null = null;
+        if (deps.specFetcher) {
+          try {
+            supplementalFeatures =
+              await deps.specFetcher.fetchFeatures(identity);
+          } catch {
+            deps.logger.warn("spec_fetch_fallback", { slug: identity.slug });
+            supplementalFeatures = null;
+          }
+        }
+
+        const enriched = await deps.enricher.enrich(
+          identity,
+          supplementalFeatures,
+        );
+
+        const filteredPricing = filterCashPricing({
+          fallbackMin: enriched.pricing.fallbackMin,
+          fallbackMax: enriched.pricing.fallbackMax,
+          samples: enriched.pricing.samples,
+          variants: enriched.pricing.variants,
+        });
+
+        const mergedFeatures = mergeFeatures(
+          enriched.features,
+          supplementalFeatures,
+        );
+
+        const profile = CarProfileDataSchema.parse({
+          slug: identity.slug,
+          identity: {
+            make: identity.make,
+            model: identity.model,
+            generation: identity.generation,
+            yearRange: identity.yearRange,
+            bodyType: identity.bodyType,
+            confidence: identity.confidence,
+          },
+          pricingIdr: {
+            usedMin: filteredPricing.usedMin,
+            usedMax: filteredPricing.usedMax,
+            variants: filteredPricing.variants,
+            launchNewRange: enriched.pricing.launchNewRange,
+            stillSoldNew: enriched.pricing.stillSoldNew,
+            currentNewOtr: enriched.pricing.currentNewOtr,
+          },
+          specs: enriched.specs,
+          features: mergedFeatures,
+          pros: enriched.pros.slice(0, 4),
+          cons: enriched.cons.slice(0, 4),
+          quickLinks: buildMarketplaceQuickLinks(identity),
+          updatedAt: deps.clock().toISOString(),
+        });
+
+        await deps.redis.setCarProfile(
+          identity.slug,
+          profile,
+          CAR_CACHE_TTL_SECONDS,
+        );
+
+        deps.logger.info("scan_fresh", {
+          slug: identity.slug,
+          forceRefresh: input.forceRefresh,
+        });
+
+        return {
+          status: "FOUND",
+          source: "fresh",
+          profile,
+        };
+      } catch (err) {
+        if (acquiredCooldown) {
+          try {
+            await deps.redis.releaseRefreshCooldown(identity.slug);
+          } catch {
+            deps.logger.warn("refresh_cooldown_release_failed", {
+              slug: identity.slug,
+            });
+          }
+        }
+        throw err;
+      }
+    },
+  };
+}

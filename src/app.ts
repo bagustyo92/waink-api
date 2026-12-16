@@ -9,8 +9,17 @@ import {
   rateLimitMiddleware,
   type RateLimitVariables,
 } from "./middleware/rateLimit.js";
+import {
+  scanPayloadMiddleware,
+  type ScanPayloadVariables,
+} from "./middleware/scanPayload.js";
 import type { AppDependencies } from "./ports.js";
 import { buildQuotaKeys, computeQuotaSnapshot } from "./quotaWindow.js";
+import { createScanOrchestrator } from "./scan/orchestrator.js";
+import {
+  ScanFoundResponseSchema,
+  ScanUnknownResponseSchema,
+} from "./scan/schema.js";
 
 const defaultLogger = {
   info: (message: string, meta?: Record<string, unknown>) => {
@@ -24,12 +33,23 @@ const defaultLogger = {
   },
 };
 
+type AppVariables = RateLimitVariables & ScanPayloadVariables;
+
 export function createApp(deps: AppDependencies) {
   const clock = deps.clock ?? (() => new Date());
   const logger = deps.logger ?? defaultLogger;
   const allowedOrigins = buildAllowedOriginSet(deps.config.corsOrigins);
 
-  const app = new Hono<{ Variables: RateLimitVariables }>();
+  const orchestrator = createScanOrchestrator({
+    vision: deps.vision,
+    enricher: deps.enricher,
+    specFetcher: deps.specFetcher,
+    redis: deps.redis,
+    clock,
+    logger,
+  });
+
+  const app = new Hono<{ Variables: AppVariables }>();
 
   app.use("*", corsMiddleware(allowedOrigins));
 
@@ -76,6 +96,8 @@ export function createApp(deps: AppDependencies) {
     logger,
   });
 
+  const parseScanPayload = scanPayloadMiddleware(logger);
+
   const requireQuota = rateLimitMiddleware({
     redis: deps.redis,
     dailyLimitUser: deps.config.dailyLimitUser,
@@ -107,10 +129,39 @@ export function createApp(deps: AppDependencies) {
     return c.json({ authenticated: true, ...quota }, 200);
   });
 
-  app.post("/api/scan", requireAuth, requireQuota, (c) => {
-    const quota = c.get("quota");
-    return c.json({ status: "STUB", ...quota }, 200);
-  });
+  app.post(
+    "/api/scan",
+    requireAuth,
+    parseScanPayload,
+    requireQuota,
+    async (c) => {
+      const quota = c.get("quota");
+      const parsedScan = c.get("parsedScan");
+      const outcome = await orchestrator.scan(parsedScan);
+
+      if (outcome.status === "UNKNOWN") {
+        const body = ScanUnknownResponseSchema.parse({
+          status: "UNKNOWN",
+          reason: outcome.reason,
+          confidence: outcome.confidence,
+          ...quota,
+        });
+        return c.json(body, 200);
+      }
+
+      const body = ScanFoundResponseSchema.parse({
+        status: "FOUND",
+        source: outcome.source,
+        ...(outcome.refreshCooldownSeconds !== undefined
+          ? { refreshCooldownSeconds: outcome.refreshCooldownSeconds }
+          : {}),
+        ...outcome.profile,
+        ...quota,
+      });
+
+      return c.json(body, 200);
+    },
+  );
 
   return app;
 }

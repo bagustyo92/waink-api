@@ -1,0 +1,251 @@
+import { GoogleGenAI, Type } from "@google/genai";
+import { z } from "zod";
+import type {
+  CarMarketEnricher,
+  CarVisionIdentifier,
+  EnrichedCarDetails,
+  ScanImagePayload,
+  VisionIdentification,
+} from "../ports.js";
+import {
+  CarFeaturesSchema,
+  CarSpecsSchema,
+  PriceVariantSchema,
+  type CarFeatures,
+} from "../scan/schema.js";
+import type { NormalizedCarIdentity } from "../scan/slug.js";
+
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+
+const VisionOutputSchema = z.object({
+  isCar: z.boolean(),
+  make: z.string().default(""),
+  model: z.string().default(""),
+  generation: z.string().default("Gen 1"),
+  yearStart: z.number().int().default(2020),
+  yearEnd: z.number().int().default(2024),
+  bodyType: z.string().default("Mobil"),
+  confidence: z.number().min(0).max(1),
+});
+
+const EnrichedOutputSchema = z.object({
+  pricing: z.object({
+    usedMin: z.number().nonnegative(),
+    usedMax: z.number().nonnegative(),
+    samples: z
+      .array(
+        z.object({
+          priceIdr: z.number().nonnegative(),
+          note: z.string().optional(),
+        }),
+      )
+      .default([]),
+    variants: z.array(PriceVariantSchema).default([]),
+    launchNewRange: z.string().min(1),
+    stillSoldNew: z.boolean(),
+    currentNewOtr: z
+      .string()
+      .nullable()
+      .optional()
+      .transform((value) => {
+        if (typeof value !== "string") {
+          return null;
+        }
+        const trimmed = value.trim();
+        return trimmed.length > 0 ? trimmed : null;
+      }),
+  }),
+  specs: CarSpecsSchema,
+  features: CarFeaturesSchema,
+  pros: z.array(z.string().min(1)).default([]),
+  cons: z.array(z.string().min(1)).default([]),
+});
+
+function extractJsonText(rawText: string): string {
+  const trimmed = rawText.trim();
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(trimmed);
+  if (fenced?.[1]) {
+    return fenced[1].trim();
+  }
+  const firstBrace = trimmed.indexOf("{");
+  const lastBrace = trimmed.lastIndexOf("}");
+  if (firstBrace >= 0 && lastBrace > firstBrace) {
+    return trimmed.slice(firstBrace, lastBrace + 1);
+  }
+  return trimmed;
+}
+
+const VISION_SYSTEM_PROMPT = `You are an Indonesian automotive exterior identification engine.
+STRICT PRIVACY RULES (UU PDP):
+- Identify ONLY the car exterior body (silhouette, headlights, grille, taillights, wheels, badges).
+- COMPLETELY IGNORE and NEVER read, transcribe, or mention license plates, people, or faces.
+
+Return STRICT JSON matching the schema:
+- isCar: true only if a passenger car/SUV/MPV/hatchback/sedan/EV is clearly visible.
+- make: Indonesian-market brand name (e.g. "Toyota", "Honda", "Mitsubishi", "Daihatsu", "Suzuki", "Hyundai", "Wuling").
+- model: Model name sold in Indonesia (e.g. "Xpander Cross", "Avanza", "Brio", "Kijang Innova Reborn", "HR-V").
+- generation: Short generation label like "Gen 1", "Gen 2", "Gen 3".
+- yearStart, yearEnd: Production model-year span in Indonesia for that visible facelift/generation (integers).
+- bodyType: Short category like "Low MPV", "Low SUV", "Compact SUV", "MPV", "SUV", "Hatchback", "City Car", "Sedan", "Micro EV".
+- confidence: 0.0 to 1.0. Set < 0.55 if blurry, occluded, too far, or ambiguous.`;
+
+function buildEnrichmentPrompt(
+  identity: NormalizedCarIdentity,
+  supplementalFeatures: CarFeatures | null,
+): string {
+  const supplementalContext = supplementalFeatures
+    ? `\nSupplemental spec-sheet signals already parsed from Oto.com/Carmudi (verify & fill gaps):\n${JSON.stringify(supplementalFeatures)}`
+    : "";
+
+  return `You are an Indonesian automotive market analyst. Use Google Search to gather accurate Indonesian market data for:
+Car: ${identity.make} ${identity.model} (${identity.generation}, ${identity.yearRange}, ${identity.bodyType})
+
+STRICT PRICING RULES (IDR):
+1. Target Indonesian used-car cash prices (OLX Indonesia, Mobil123, Oto.com, Carmudi Indonesia).
+2. CASH PRICES ONLY! Strictly discard DP, TDP, Total DP, uang muka, angsuran, cicilan, or credit-package prices.
+3. Provide 4–8 observed CASH listing prices in "pricing.samples" (integer IDR, e.g. 215000000) with short notes, plus clean "usedMin", "usedMax", and 2–4 trim "variants".
+4. Include "launchNewRange" (e.g. "267jt - 286jt"), "stillSoldNew" (boolean: is this model family still sold brand new by official ATPM in Indonesia?), and "currentNewOtr" (e.g. "~325jt" or null if discontinued).
+
+GENERAL FEATURES (3 groups — status MUST be "standard", "trim_only", or "unavailable"):
+- safety: Airbags, ABS/EBD/VSC/HSA, 360 Camera / BSM / ADAS (TSS / Honda Sensing / Diamond Sense).
+- comfort: Keyless + Push Start, Power Backdoor, Sunroof/Panoramic, Cruise Control / ACC, EPB + Auto Hold, Auto AC.
+- infotainment: Apple CarPlay / Android Auto, Head Unit touchscreen, Full LED Headlamp / DRL.
+${supplementalContext}
+
+Return ONLY a valid JSON object (no commentary) with this exact shape:
+{
+  "pricing": {
+    "usedMin": 195000000,
+    "usedMax": 245000000,
+    "samples": [{ "priceIdr": 215000000, "note": "Cash 2020 AT" }],
+    "variants": [{ "label": "AT Premium", "min": 215000000, "max": 245000000 }],
+    "launchNewRange": "267jt - 286jt",
+    "stillSoldNew": true,
+    "currentNewOtr": "~325jt"
+  },
+  "specs": {
+    "engine": "1.5L Bensin",
+    "transmission": "MT/AT",
+    "seats": 7,
+    "fuelEconomy": "12-15 km/L"
+  },
+  "features": {
+    "safety": [{ "name": "Dual Airbags + ASC/HSA", "status": "standard" }],
+    "comfort": [{ "name": "Keyless + Push Start", "status": "standard" }],
+    "infotainment": [{ "name": "Apple CarPlay / Android Auto", "status": "standard" }]
+  },
+  "pros": ["Suspensi empuk", "Ground clearance 225mm"],
+  "cons": ["Tarikan atas santai", "Rem belakang tromol"]
+}`;
+}
+
+export function createGeminiCarScanner(options: {
+  apiKey: string;
+}): {
+  vision: CarVisionIdentifier;
+  enricher: CarMarketEnricher;
+} {
+  const ai = new GoogleGenAI({ apiKey: options.apiKey });
+  const model = DEFAULT_GEMINI_MODEL;
+
+  const vision: CarVisionIdentifier = {
+    async identify(image: ScanImagePayload): Promise<VisionIdentification> {
+      let base64Data: string | null = Buffer.from(image.bytes).toString(
+        "base64",
+      );
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: VISION_SYSTEM_PROMPT },
+                {
+                  inlineData: {
+                    mimeType: image.mimeType,
+                    data: base64Data,
+                  },
+                },
+              ],
+            },
+          ],
+          config: {
+            temperature: 0.1,
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                isCar: { type: Type.BOOLEAN },
+                make: { type: Type.STRING },
+                model: { type: Type.STRING },
+                generation: { type: Type.STRING },
+                yearStart: { type: Type.INTEGER },
+                yearEnd: { type: Type.INTEGER },
+                bodyType: { type: Type.STRING },
+                confidence: { type: Type.NUMBER },
+              },
+              required: [
+                "isCar",
+                "make",
+                "model",
+                "generation",
+                "yearStart",
+                "yearEnd",
+                "bodyType",
+                "confidence",
+              ],
+            },
+          },
+        });
+
+        const text = response.text ?? "";
+        const parsed = VisionOutputSchema.parse(
+          JSON.parse(extractJsonText(text)),
+        );
+        return parsed;
+      } finally {
+        base64Data = null;
+      }
+    },
+  };
+
+  const enricher: CarMarketEnricher = {
+    async enrich(
+      identity: NormalizedCarIdentity,
+      supplementalFeatures: CarFeatures | null,
+    ): Promise<EnrichedCarDetails> {
+      const response = await ai.models.generateContent({
+        model,
+        contents: buildEnrichmentPrompt(identity, supplementalFeatures),
+        config: {
+          temperature: 0.2,
+          tools: [{ googleSearch: {} }],
+        },
+      });
+
+      const text = response.text ?? "";
+      const parsed = EnrichedOutputSchema.parse(
+        JSON.parse(extractJsonText(text)),
+      );
+
+      return {
+        pricing: {
+          fallbackMin: Math.round(parsed.pricing.usedMin),
+          fallbackMax: Math.round(parsed.pricing.usedMax),
+          samples: parsed.pricing.samples,
+          variants: parsed.pricing.variants,
+          launchNewRange: parsed.pricing.launchNewRange,
+          stillSoldNew: parsed.pricing.stillSoldNew,
+          currentNewOtr: parsed.pricing.currentNewOtr,
+        },
+        specs: parsed.specs,
+        features: parsed.features,
+        pros: parsed.pros.slice(0, 4),
+        cons: parsed.cons.slice(0, 4),
+      };
+    },
+  };
+
+  return { vision, enricher };
+}

@@ -3,7 +3,9 @@ import type {
   ConsumeQuotaParams,
   ConsumeQuotaResult,
   RedisStore,
+  RefreshCooldownResult,
 } from "../ports.js";
+import { CarProfileDataSchema, type CarProfileData } from "../scan/schema.js";
 
 const ATOMIC_DUAL_RATE_LIMIT_LUA = `
 local userKey = KEYS[1]
@@ -33,6 +35,22 @@ if newGlobal == 1 or redis.call('TTL', globalKey) < 0 then
 end
 
 return {1, 'ok', newUser, newGlobal}
+`;
+
+const ATOMIC_REFRESH_COOLDOWN_LUA = `
+local cooldownKey = KEYS[1]
+local ttl = tonumber(ARGV[1])
+
+local setOk = redis.call('SET', cooldownKey, '1', 'NX', 'EX', ttl)
+if setOk then
+  return {1, ttl}
+end
+
+local remaining = tonumber(redis.call('TTL', cooldownKey))
+if not remaining or remaining < 1 then
+  remaining = 1
+end
+return {0, remaining}
 `;
 
 function toNonNegativeInt(raw: unknown): number {
@@ -110,6 +128,55 @@ export function createUpstashRedisStore(params: {
         userCount,
         globalCount,
       };
+    },
+
+    async getCarProfile(slug: string): Promise<CarProfileData | null> {
+      const raw = await redis.get<unknown>(`car:${slug}`);
+      if (!raw) {
+        return null;
+      }
+
+      let candidate: unknown = raw;
+      if (typeof raw === "string") {
+        try {
+          candidate = JSON.parse(raw);
+        } catch {
+          return null;
+        }
+      }
+
+      const parsed = CarProfileDataSchema.safeParse(candidate);
+      return parsed.success ? parsed.data : null;
+    },
+
+    async setCarProfile(
+      slug: string,
+      profile: CarProfileData,
+      ttlSeconds: number,
+    ): Promise<void> {
+      await redis.set(`car:${slug}`, JSON.stringify(profile), {
+        ex: ttlSeconds,
+      });
+    },
+
+    async acquireRefreshCooldown(
+      slug: string,
+      ttlSeconds: number,
+    ): Promise<RefreshCooldownResult> {
+      const result = await redis.eval<[number], [number, number]>(
+        ATOMIC_REFRESH_COOLDOWN_LUA,
+        [`rl:ref:${slug}`],
+        [ttlSeconds],
+      );
+
+      return {
+        acquired: Number(result[0]) === 1,
+        ttlRemainingSeconds: Math.max(1, toNonNegativeInt(result[1])),
+      };
+    },
+
+    async releaseRefreshCooldown(slug: string): Promise<void> {
+      await redis.del(`rl:ref:${slug}`);
     },
   };
 }
