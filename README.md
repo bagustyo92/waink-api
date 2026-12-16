@@ -27,6 +27,7 @@ Companion frontend repository: **[`waink-web`](https://github.com/bagustyo92/wai
 - [Deploying to Vercel](#deploying-to-vercel)
 - [Privacy & Security (UU PDP)](#privacy--security-uu-pdp)
 - [Project Structure](#project-structure)
+- [Architecture & Diagrams](#architecture--diagrams)
 - [Documentation](#documentation)
 
 ---
@@ -296,6 +297,24 @@ waink-api/
 ├── vercel.json                  # Vercel rewrites & 60s function timeout
 └── CONTEXT.md                   # Shared domain language & project context
 ```
+
+---
+
+## Architecture & Diagrams
+
+Visual overview of the end-to-end scan flow, privacy boundaries, security layers, and mobile AR HUD (see [Overview & Architecture](#overview--architecture) above for `01-high-level-architecture.svg`):
+
+### End-to-End Scan Sequence
+![WAiNK Scan Sequence](./docs/diagrams/02-scan-sequence.svg)
+
+### Data Flow, Hybrid Enrichment & UU PDP Privacy
+![WAiNK Data Flow & Privacy](./docs/diagrams/03-data-flow-privacy.svg)
+
+### Cross-Repo Auth, CORS & 3-Layer Rate Limiting
+![WAiNK Auth, CORS & Rate Limit](./docs/diagrams/04-auth-cors-ratelimit.svg)
+
+### Mobile AR HUD & Full Detail Wireframe (`waink-web`)
+![WAiNK Mobile AR HUD Wireframe](./docs/diagrams/05-waink-card-wireframe.svg)
 
 ---
 
