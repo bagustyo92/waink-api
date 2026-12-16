@@ -714,4 +714,166 @@ describe("POST /api/scan pipeline HTTP seam", () => {
       updatedAt: "2026-12-15T05:00:05.000Z",
     });
   });
+
+  it("supports JSON slug refresh without an image, skipping Step 1 Vision while enforcing 1h cooldown", async () => {
+    const harness = createPipelineHarness({
+      nowMs: Date.parse("2026-12-15T05:00:00Z"),
+    });
+
+    // Seed cache via normal image scan first
+    const initialRes = await harness.app.request("/api/scan", {
+      method: "POST",
+      headers: {
+        Origin: "http://localhost:5173",
+        Authorization: "Bearer valid-token",
+      },
+      body: makeScanFormData(),
+    });
+    expect(initialRes.status).toBe(200);
+    const initialBody = ScanFoundResponseSchema.parse(await initialRes.json());
+    expect(harness.visionIdentify).toHaveBeenCalledTimes(1);
+    expect(harness.enrichMarket).toHaveBeenCalledTimes(1);
+
+    // 10 minutes later -> JSON slug refresh bypasses cache & skips Step 1 Vision
+    harness.advanceTimeMs(10 * 60 * 1000);
+    const refreshRes = await harness.app.request("/api/scan", {
+      method: "POST",
+      headers: {
+        Origin: "http://localhost:5173",
+        Authorization: "Bearer valid-token",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        slug: initialBody.slug,
+        identity: initialBody.identity,
+        forceRefresh: true,
+      }),
+    });
+
+    expect(refreshRes.status).toBe(200);
+    const refreshBody = ScanFoundResponseSchema.parse(await refreshRes.json());
+    expect(refreshBody).toMatchObject({
+      status: "FOUND",
+      source: "fresh",
+      slug: "mitsubishi-xpander-cross-gen1-2019-2022",
+      updatedAt: "2026-12-15T05:10:00.000Z",
+      quotaRemaining: 13,
+    });
+    expect(refreshBody.refreshCooldownSeconds).toBeUndefined();
+    expect(harness.visionIdentify).toHaveBeenCalledTimes(1); // Skipped!
+    expect(harness.enrichMarket).toHaveBeenCalledTimes(2);
+
+    // 15 minutes later (within 1h cooldown) -> returns cached profile with cooldown seconds
+    harness.advanceTimeMs(15 * 60 * 1000);
+    const cooldownRes = await harness.app.request("/api/scan", {
+      method: "POST",
+      headers: {
+        Origin: "http://localhost:5173",
+        Authorization: "Bearer valid-token",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        slug: initialBody.slug,
+        identity: initialBody.identity,
+        forceRefresh: true,
+      }),
+    });
+
+    expect(cooldownRes.status).toBe(200);
+    const cooldownBody = ScanFoundResponseSchema.parse(await cooldownRes.json());
+    expect(cooldownBody).toMatchObject({
+      status: "FOUND",
+      source: "cache",
+      updatedAt: "2026-12-15T05:10:00.000Z",
+      refreshCooldownSeconds: 2700,
+    });
+    expect(harness.visionIdentify).toHaveBeenCalledTimes(1);
+    expect(harness.enrichMarket).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects malformed JSON slug refresh requests with 400 without burning daily quota", async () => {
+    const harness = createPipelineHarness();
+
+    const invalidSlugRes = await harness.app.request("/api/scan", {
+      method: "POST",
+      headers: {
+        Origin: "http://localhost:5173",
+        Authorization: "Bearer valid-token",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        slug: "../bad:key",
+        forceRefresh: true,
+      }),
+    });
+
+    expect(invalidSlugRes.status).toBe(400);
+    expect(await invalidSlugRes.json()).toMatchObject({
+      error: "INVALID_REQUEST",
+    });
+    expect(harness.redis.quotaEntries.size).toBe(0);
+    expect(harness.visionIdentify).not.toHaveBeenCalled();
+
+    const oversizedRes = await harness.app.request("/api/scan", {
+      method: "POST",
+      headers: {
+        Origin: "https://waink-web.vercel.app",
+        Authorization: "Bearer valid-token",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        slug: "mitsubishi-xpander-cross-gen1-2019-2022",
+        padding: "x".repeat(20_000),
+      }),
+    });
+
+    expect(oversizedRes.status).toBe(413);
+    expect(oversizedRes.headers.get("Access-Control-Allow-Origin")).toBe(
+      "https://waink-web.vercel.app",
+    );
+    expect(await oversizedRes.json()).toMatchObject({
+      error: "PAYLOAD_TOO_LARGE",
+    });
+    expect(harness.redis.quotaEntries.size).toBe(0);
+  });
+
+  it("supports slug-only JSON refresh by resolving cached identity from Redis", async () => {
+    const harness = createPipelineHarness({
+      nowMs: Date.parse("2026-12-15T05:00:00Z"),
+    });
+
+    const initialRes = await harness.app.request("/api/scan", {
+      method: "POST",
+      headers: {
+        Origin: "http://localhost:5173",
+        Authorization: "Bearer valid-token",
+      },
+      body: makeScanFormData(),
+    });
+    const initialBody = ScanFoundResponseSchema.parse(await initialRes.json());
+
+    harness.advanceTimeMs(15 * 60 * 1000);
+    const slugOnlyRes = await harness.app.request("/api/scan", {
+      method: "POST",
+      headers: {
+        Origin: "http://localhost:5173",
+        Authorization: "Bearer valid-token",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        slug: initialBody.slug,
+        forceRefresh: true,
+      }),
+    });
+
+    expect(slugOnlyRes.status).toBe(200);
+    expect(ScanFoundResponseSchema.parse(await slugOnlyRes.json())).toMatchObject({
+      status: "FOUND",
+      source: "fresh",
+      slug: initialBody.slug,
+      updatedAt: "2026-12-15T05:15:00.000Z",
+    });
+    expect(harness.visionIdentify).toHaveBeenCalledTimes(1);
+    expect(harness.enrichMarket).toHaveBeenCalledTimes(2);
+  });
 });

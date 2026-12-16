@@ -12,10 +12,14 @@ import { buildMarketplaceQuickLinks } from "./quickLinks.js";
 import {
   CarProfileDataSchema,
   type CarFeatures,
+  type CarIdentity,
   type CarProfileData,
   type FeatureItem,
 } from "./schema.js";
-import { normalizeCarIdentity } from "./slug.js";
+import {
+  normalizeCarIdentity,
+  type NormalizedCarIdentity,
+} from "./slug.js";
 
 export const CAR_CACHE_TTL_SECONDS = 2_592_000; // 30 days
 export const REFRESH_COOLDOWN_SECONDS = 3_600; // 1 hour
@@ -30,11 +34,19 @@ export interface ScanOrchestratorDeps {
   logger: Logger;
 }
 
-export interface ScanInput {
-  /** Transfers ownership of the ephemeral image bytes so Step 1 drops them immediately on completion. */
-  consumeImage(): ScanImagePayload | null;
-  forceRefresh: boolean;
-}
+export type ScanInput =
+  | {
+      kind: "image";
+      /** Transfers ownership of the ephemeral image bytes so Step 1 drops them immediately on completion. */
+      consumeImage(): ScanImagePayload | null;
+      forceRefresh: boolean;
+    }
+  | {
+      kind: "slug_refresh";
+      slug: string;
+      identity?: CarIdentity;
+      forceRefresh: true;
+    };
 
 export type ScanOutcome =
   | {
@@ -120,50 +132,98 @@ function mergeFeatures(
   };
 }
 
+function parseYearRangeBounds(yearRange: string): {
+  yearStart: number;
+  yearEnd: number;
+} {
+  const matches = yearRange.match(/\b(19\d{2}|20\d{2})\b/g);
+  if (!matches || matches.length === 0) {
+    return { yearStart: 2020, yearEnd: 2020 };
+  }
+  const firstStr = matches[0];
+  const lastStr = matches[matches.length - 1] ?? firstStr;
+  if (!firstStr || !lastStr) {
+    return { yearStart: 2020, yearEnd: 2020 };
+  }
+  const first = Number.parseInt(firstStr, 10);
+  const last = Number.parseInt(lastStr, 10);
+  return { yearStart: first, yearEnd: last };
+}
+
 export function createScanOrchestrator(deps: ScanOrchestratorDeps) {
   return {
     async scan(input: ScanInput): Promise<ScanOutcome> {
-      // Step 1: Gemini Vision (exterior body only) — zero & drop image buffer immediately after Step 1
-      let image: ScanImagePayload | null = input.consumeImage();
-      if (!image) {
-        throw new Error("Missing ephemeral image buffer for Step 1 Vision.");
-      }
+      let identity: NormalizedCarIdentity;
 
-      let visionResult;
-      try {
-        visionResult = await deps.vision.identify(image);
-      } finally {
-        image.bytes.fill(0);
-        image = null;
-      }
+      if (input.kind === "slug_refresh") {
+        let sourceIdentity = input.identity;
+        if (!sourceIdentity) {
+          const existing = await deps.redis.getCarProfile(input.slug);
+          sourceIdentity = existing?.identity;
+        }
+        if (!sourceIdentity) {
+          deps.logger.info("scan_slug_refresh_unknown", { slug: input.slug });
+          return {
+            status: "UNKNOWN",
+            reason: "low_confidence",
+            confidence: 0,
+          };
+        }
+        const { yearStart, yearEnd } = parseYearRangeBounds(
+          sourceIdentity.yearRange,
+        );
+        identity = normalizeCarIdentity({
+          make: sourceIdentity.make,
+          model: sourceIdentity.model,
+          generation: sourceIdentity.generation,
+          yearStart,
+          yearEnd,
+          bodyType: sourceIdentity.bodyType,
+          confidence: sourceIdentity.confidence,
+        });
+      } else {
+        // Step 1: Gemini Vision (exterior body only) — zero & drop image buffer immediately after Step 1
+        let image: ScanImagePayload | null = input.consumeImage();
+        if (!image) {
+          throw new Error("Missing ephemeral image buffer for Step 1 Vision.");
+        }
 
-      const rawConfidence = Math.max(0, Math.min(1, visionResult.confidence));
-      const displayConfidence = Number(rawConfidence.toFixed(2));
-      const hasIdentityText =
-        visionResult.make.trim().length > 0 &&
-        visionResult.model.trim().length > 0;
+        let visionResult;
+        try {
+          visionResult = await deps.vision.identify(image);
+        } finally {
+          image.bytes.fill(0);
+          image = null;
+        }
 
-      if (
-        !visionResult.isCar ||
-        rawConfidence < UNKNOWN_CONFIDENCE_THRESHOLD ||
-        !hasIdentityText
-      ) {
-        const reason = visionResult.isCar ? "low_confidence" : "not_a_car";
-        deps.logger.info("scan_unknown", {
-          reason,
+        const rawConfidence = Math.max(0, Math.min(1, visionResult.confidence));
+        const displayConfidence = Number(rawConfidence.toFixed(2));
+        const hasIdentityText =
+          visionResult.make.trim().length > 0 &&
+          visionResult.model.trim().length > 0;
+
+        if (
+          !visionResult.isCar ||
+          rawConfidence < UNKNOWN_CONFIDENCE_THRESHOLD ||
+          !hasIdentityText
+        ) {
+          const reason = visionResult.isCar ? "low_confidence" : "not_a_car";
+          deps.logger.info("scan_unknown", {
+            reason,
+            confidence: displayConfidence,
+          });
+          return {
+            status: "UNKNOWN",
+            reason,
+            confidence: displayConfidence,
+          };
+        }
+
+        identity = normalizeCarIdentity({
+          ...visionResult,
           confidence: displayConfidence,
         });
-        return {
-          status: "UNKNOWN",
-          reason,
-          confidence: displayConfidence,
-        };
       }
-
-      const identity = normalizeCarIdentity({
-        ...visionResult,
-        confidence: displayConfidence,
-      });
 
       let acquiredCooldown = false;
 
