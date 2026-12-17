@@ -5,7 +5,9 @@ import type {
   CarRating,
   FeatureItem,
   FeatureStatus,
+  VehicleType,
 } from "../scan/schema.js";
+import { buildOtoSearchFallbackUrl } from "../scan/quickLinks.js";
 import { slugifyAscii, type NormalizedCarIdentity } from "../scan/slug.js";
 
 interface FeatureMatcher {
@@ -51,7 +53,7 @@ const FEATURE_MATCHERS: readonly FeatureMatcher[] = [
   {
     group: "safety",
     canonicalName: "ABS / EBD / VSC / HSA",
-    pattern: /\b(abs|ebd|vsc|esc|asc|hsa|hill\s*start|stability\s*control)\b/i,
+    pattern: /\b(abs|cbs|ebd|vsc|esc|asc|tcs|hsa|hill\s*start|stability\s*control|traction\s*control)\b/i,
   },
   {
     group: "safety",
@@ -63,7 +65,7 @@ const FEATURE_MATCHERS: readonly FeatureMatcher[] = [
   {
     group: "comfort",
     canonicalName: "Keyless + Push Start",
-    pattern: /\b(keyless|smart\s*entry|push\s*start|start\s*stop\s*button)\b/i,
+    pattern: /\b(keyless|smart\s*key|smart\s*entry|push\s*start|start\s*stop\s*button)\b/i,
   },
   {
     group: "comfort",
@@ -92,19 +94,19 @@ const FEATURE_MATCHERS: readonly FeatureMatcher[] = [
   },
   {
     group: "comfort",
-    canonicalName: "Wireless Charger",
-    pattern: /\b(wireless\s*charg)/i,
+    canonicalName: "Wireless / USB Charger",
+    pattern: /\b(wireless\s*charg|usb\s*charg|power\s*outlet)\b/i,
   },
   // Infotainment & Lighting
   {
     group: "infotainment",
     canonicalName: "Apple CarPlay / Android Auto",
-    pattern: /\b(carplay|android\s*auto)\b/i,
+    pattern: /\b(carplay|android\s*auto|y-connect|roadsync)\b/i,
   },
   {
     group: "infotainment",
-    canonicalName: "Touchscreen Head Unit",
-    pattern: /\b(head\s*unit|layar\s*sentuh|touchscreen)\b/i,
+    canonicalName: "Touchscreen / Digital Panel",
+    pattern: /\b(head\s*unit|layar\s*sentuh|touchscreen|panel\s*instrumen\s*digital|full\s*digital)\b/i,
   },
   {
     group: "infotainment",
@@ -376,6 +378,7 @@ export function buildOtoCandidateModelSlugs(model: string): string[] {
 function isValidOtoModelPageUrl(
   rawUrl: string | undefined,
   makeSlug: string,
+  section: "mobil-baru" | "motor-baru" = "mobil-baru",
 ): string | null {
   if (!rawUrl) {
     return null;
@@ -388,7 +391,7 @@ function isValidOtoModelPageUrl(
     ) {
       return null;
     }
-    if (!parsed.pathname.startsWith(`/mobil-baru/${makeSlug}/`)) {
+    if (!parsed.pathname.startsWith(`/${section}/${makeSlug}/`)) {
       return null;
     }
     return `https://www.oto.com${parsed.pathname.replace(/\/+$/, "")}`;
@@ -402,13 +405,14 @@ export function createLightSpecFetcher(options?: {
   timeoutMs?: number;
 }): SpecFetcher {
   const fetchFn = options?.fetchFn ?? fetch;
-  const timeoutMs = options?.timeoutMs ?? 3500;
+  const timeoutMs = options?.timeoutMs ?? 1500;
 
   async function fetchHtml(
     url: string,
+    customTimeoutMs = timeoutMs,
   ): Promise<{ html: string; finalUrl: string } | null> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    const timeoutId = setTimeout(() => controller.abort(), customTimeoutMs);
     try {
       const response = await fetchFn(url, {
         method: "GET",
@@ -438,36 +442,59 @@ export function createLightSpecFetcher(options?: {
   ): Promise<CarMetadataFetchResult> {
     const makeSlug = slugifyAscii(identity.make);
     const modelCandidates = buildOtoCandidateModelSlugs(identity.model);
+    const vehicleType: VehicleType = identity.vehicleType ?? "car";
+    const otoSection = vehicleType === "motorcycle" ? "motor-baru" : "mobil-baru";
 
     let verifiedOtoUrl: string | null = null;
     let rating: CarRating | null = null;
     let features: CarFeatures | null = null;
 
     if (makeSlug && modelCandidates.length > 0) {
-      // 1. Resolve canonical Oto.com model page (HTTP 200 + JSON-LD AggregateRating)
-      for (const candidateSlug of modelCandidates) {
-        const modelUrl = `https://www.oto.com/mobil-baru/${makeSlug}/${candidateSlug}`;
-        const page = await fetchHtml(modelUrl);
-        if (!page) {
-          continue;
-        }
-        const safeUrl = isValidOtoModelPageUrl(page.finalUrl, makeSlug);
-        if (!safeUrl) {
-          continue;
-        }
-        verifiedOtoUrl = safeUrl;
-        const parsed = parseOtoHtmlMetadata(page.html);
+      // 1. Resolve canonical Oto.com model page in PARALLEL across candidate slugs
+      const candidatePages = await Promise.all(
+        modelCandidates.map(async (candidateSlug) => {
+          const modelUrl = `https://www.oto.com/${otoSection}/${makeSlug}/${candidateSlug}`;
+          const page = await fetchHtml(modelUrl);
+          if (!page) {
+            return null;
+          }
+          const safeUrl = isValidOtoModelPageUrl(
+            page.finalUrl,
+            makeSlug,
+            otoSection,
+          );
+          if (!safeUrl) {
+            return null;
+          }
+          return { safeUrl, html: page.html };
+        }),
+      );
+
+      const firstMatch = candidatePages.find((item) => item !== null) ?? null;
+      if (firstMatch) {
+        verifiedOtoUrl = firstMatch.safeUrl;
+        const parsed = parseOtoHtmlMetadata(firstMatch.html);
         rating = parsed.rating;
         features = parsed.features;
-        break;
       }
 
-      // 2. If features weren't on main page, fetch /spesifikasi on verified or primary slug
+      // 2. If features weren't on main page, fetch /spesifikasi (and Carmudi for cars) in parallel
       if (!features) {
         const specUrl = verifiedOtoUrl
           ? `${verifiedOtoUrl}/spesifikasi`
-          : `https://www.oto.com/mobil-baru/${makeSlug}/${modelCandidates[0]}/spesifikasi`;
-        const specPage = await fetchHtml(specUrl);
+          : `https://www.oto.com/${otoSection}/${makeSlug}/${modelCandidates[0]}/spesifikasi`;
+
+        const secondaryTimeoutMs = Math.min(timeoutMs, 1200);
+        const [specPage, carmudiPage] = await Promise.all([
+          fetchHtml(specUrl, secondaryTimeoutMs),
+          vehicleType === "car"
+            ? fetchHtml(
+                `https://www.carmudi.co.id/mobil-baru/${makeSlug}/${modelCandidates[0]}/`,
+                secondaryTimeoutMs,
+              )
+            : Promise.resolve(null),
+        ]);
+
         if (specPage) {
           const parsed = parseOtoHtmlMetadata(specPage.html);
           features = parsed.features;
@@ -478,30 +505,23 @@ export function createLightSpecFetcher(options?: {
             const safeSpecUrl = isValidOtoModelPageUrl(
               specPage.finalUrl,
               makeSlug,
+              otoSection,
             );
             if (safeSpecUrl) {
               verifiedOtoUrl = safeSpecUrl.replace(/\/spesifikasi$/, "");
             }
           }
         }
-      }
 
-      // 3. Fallback to Carmudi for feature table if still missing
-      if (!features) {
-        const carmudiUrl = `https://www.carmudi.co.id/mobil-baru/${makeSlug}/${modelCandidates[0]}/`;
-        const carmudiPage = await fetchHtml(carmudiUrl);
-        if (carmudiPage) {
+        if (!features && carmudiPage) {
           features = parseSpecHtmlFeatures(carmudiPage.html);
         }
       }
     }
 
-    // 4. If Oto.com model URL did not verify, fall back to targeted Google site search
+    // 3. Always keep user on oto.com (internal Oto search fallback, never Google Search)
     if (!verifiedOtoUrl) {
-      const fallbackQuery = encodeURIComponent(
-        `site:oto.com ${identity.make} ${identity.model} spesifikasi review`.trim(),
-      );
-      verifiedOtoUrl = `https://www.google.com/search?q=${fallbackQuery}`;
+      verifiedOtoUrl = buildOtoSearchFallbackUrl(identity);
     }
 
     return {

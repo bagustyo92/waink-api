@@ -41,7 +41,9 @@ import {
 } from "./scan/orchestrator.js";
 import {
   ScanFoundResponseSchema,
+  ScanIdentifiedResponseSchema,
   ScanUnknownResponseSchema,
+  VehicleTypeSchema,
 } from "./scan/schema.js";
 
 const VISION_GUARD_MULTIPLIER = 3;
@@ -72,6 +74,31 @@ const ManualSearchBodySchema = z.object({
     .regex(SAFE_CAR_TEXT_REGEX)
     .optional()
     .default("Mobil"),
+  vehicleType: VehicleTypeSchema.optional().default("car"),
+  forceRefresh: z.boolean().optional().default(false),
+});
+
+const EnrichBodySchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  identity: z.object({
+    make: z.string().trim().min(1).max(40).regex(SAFE_CAR_TEXT_REGEX),
+    model: z.string().trim().min(1).max(60).regex(SAFE_CAR_TEXT_REGEX),
+    generation: z
+      .string()
+      .trim()
+      .min(1)
+      .max(30)
+      .regex(SAFE_CAR_TEXT_REGEX),
+    yearRange: z.string().trim().min(4).max(20).regex(/^[0-9\- ]+$/),
+    bodyType: z.string().trim().min(1).max(40).regex(SAFE_CAR_TEXT_REGEX),
+    vehicleType: VehicleTypeSchema.optional().default("car"),
+    confidence: z.number().min(0).max(1),
+  }),
   forceRefresh: z.boolean().optional().default(false),
 });
 
@@ -440,6 +467,108 @@ export function createApp(deps: AppDependencies) {
     const user = c.get("user");
     const quota = await readCurrentQuota(user.emailHash);
     return c.json({ authenticated: true, ...quota }, 200);
+  });
+
+  app.post("/api/scan/identify", requireAuth, parseScanPayload, async (c) => {
+    const user = c.get("user");
+    const parsedScan = c.get("parsedScan");
+    if (parsedScan.kind !== "image") {
+      return c.json(
+        {
+          error: "INVALID_REQUEST",
+          message: "Endpoint /api/scan/identify membutuhkan upload gambar multipart.",
+        },
+        400,
+      );
+    }
+
+    const quotaGate = createQuotaGate(user.emailHash);
+    const outcome = await orchestrator.identify(
+      {
+        consumeImage: parsedScan.consumeImage,
+        forceRefresh: parsedScan.forceRefresh,
+      },
+      quotaGate,
+    );
+    const quota = outcome.quota ?? (await readCurrentQuota(user.emailHash));
+
+    if (outcome.status === "UNKNOWN") {
+      const body = ScanUnknownResponseSchema.parse({
+        status: "UNKNOWN",
+        reason: outcome.reason,
+        confidence: outcome.confidence,
+        ...quota,
+      });
+      return c.json(body, 200);
+    }
+
+    if (outcome.status === "IDENTIFIED") {
+      const body = ScanIdentifiedResponseSchema.parse({
+        status: "IDENTIFIED",
+        slug: outcome.slug,
+        identity: outcome.identity,
+        ...quota,
+      });
+      return c.json(body, 200);
+    }
+
+    const body = ScanFoundResponseSchema.parse({
+      status: "FOUND",
+      source: outcome.source,
+      ...(outcome.refreshCooldownSeconds !== undefined
+        ? { refreshCooldownSeconds: outcome.refreshCooldownSeconds }
+        : {}),
+      ...outcome.profile,
+      ...quota,
+    });
+    return c.json(body, 200);
+  });
+
+  app.post("/api/scan/enrich", requireAuth, async (c) => {
+    const user = c.get("user");
+    const jsonResult = await readBoundedJson(c);
+    if (!jsonResult.ok) {
+      return c.json(
+        { error: jsonResult.error, message: jsonResult.message },
+        jsonResult.status,
+      );
+    }
+
+    const validated = EnrichBodySchema.safeParse(jsonResult.data);
+    if (!validated.success) {
+      return c.json(
+        {
+          error: "INVALID_REQUEST",
+          message: "Parameter enrich kendaraan tidak valid.",
+        },
+        400,
+      );
+    }
+
+    const quotaGate = createQuotaGate(user.emailHash);
+    const outcome = await orchestrator.enrich(validated.data, quotaGate);
+    const quota = outcome.quota ?? (await readCurrentQuota(user.emailHash));
+
+    if (outcome.status !== "FOUND") {
+      return c.json(
+        {
+          error: "INVALID_REQUEST",
+          message: "Kendaraan tidak dapat diproses.",
+        },
+        400,
+      );
+    }
+
+    const body = ScanFoundResponseSchema.parse({
+      status: "FOUND",
+      source: outcome.source,
+      ...(outcome.refreshCooldownSeconds !== undefined
+        ? { refreshCooldownSeconds: outcome.refreshCooldownSeconds }
+        : {}),
+      ...outcome.profile,
+      ...quota,
+    });
+    return c.json(body, 200);
   });
 
   app.post("/api/scan", requireAuth, parseScanPayload, async (c) => {

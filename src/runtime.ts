@@ -18,6 +18,8 @@ export function createRuntimeApp(
   const { vision, enricher } = createGeminiCarScanner({
     apiKey: config.geminiApiKey,
     model: config.geminiModel,
+    visionModel: config.geminiVisionModel,
+    enrichModel: config.geminiEnrichModel,
   });
   const specFetcher = createLightSpecFetcher();
 

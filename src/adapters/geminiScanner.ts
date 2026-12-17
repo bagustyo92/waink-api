@@ -12,16 +12,26 @@ import {
   CarSpecsSchema,
   OwnershipCostSchema,
   PriceVariantSchema,
+  VehicleTypeSchema,
   type CarFeatures,
 } from "../scan/schema.js";
 import type { NormalizedCarIdentity } from "../scan/slug.js";
 
-const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
-const FALLBACK_GEMINI_MODELS = [
+export const DEFAULT_VISION_MODEL = "gemini-3.5-flash";
+export const DEFAULT_ENRICH_MODEL = "gemini-3.5-flash-lite";
+
+const VISION_FALLBACK_MODELS = [
+  "gemini-3.5-flash",
   "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
-  "gemini-3.5-flash",
 ] as const;
+
+const ENRICH_FALLBACK_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-3.1-flash-lite",
+] as const;
+
 const GROUNDING_COOLDOWN_MS = 10 * 60 * 1000;
 
 function extractUpstreamStatus(err: unknown): number | undefined {
@@ -36,7 +46,13 @@ function extractUpstreamStatus(err: unknown): number | undefined {
 
 function isRetryableModelError(err: unknown): boolean {
   const status = extractUpstreamStatus(err);
-  return status === 503 || status === 502 || status === 500 || status === 429 || status === 404;
+  return (
+    status === 503 ||
+    status === 502 ||
+    status === 500 ||
+    status === 429 ||
+    status === 404
+  );
 }
 
 function shouldFallbackFromGrounding(err: unknown): boolean {
@@ -52,6 +68,7 @@ function shouldFallbackFromGrounding(err: unknown): boolean {
 
 const VisionOutputSchema = z.object({
   isCar: z.boolean(),
+  vehicleType: VehicleTypeSchema.default("car"),
   make: z.string().default(""),
   model: z.string().default(""),
   generation: z.string().default("Gen 1"),
@@ -120,21 +137,22 @@ function extractJsonText(rawText: string): string {
   return trimmed;
 }
 
-const VISION_SYSTEM_PROMPT = `You are an Indonesian automotive exterior identification engine.
+const VISION_SYSTEM_PROMPT = `You are an Indonesian automotive exterior identification engine for BOTH cars and motorcycles.
 STRICT PRIVACY RULES (UU PDP):
-- Identify ONLY the car exterior body (silhouette, headlights, grille, taillights, wheels, badges).
-- COMPLETELY IGNORE and NEVER read, transcribe, or mention license plates, people, or faces.
+- Identify ONLY the vehicle exterior body (silhouette, headlights, grille, fairings, taillights, wheels, badges).
+- COMPLETELY IGNORE and NEVER read, transcribe, or mention license plates, people, riders, or faces.
 
 Return STRICT JSON matching the schema:
-- isCar: true only if a passenger car/SUV/MPV/hatchback/sedan/EV is clearly visible.
-- make: Indonesian-market brand name (e.g. "Toyota", "Honda", "Mitsubishi", "Daihatsu", "Suzuki", "Hyundai", "Wuling").
-- model: Model name sold in Indonesia (e.g. "Xpander Cross", "Avanza", "Brio", "Kijang Innova Reborn", "HR-V").
+- isCar: true if EITHER a passenger car/SUV/MPV/hatchback/sedan/pickup/EV OR a motorcycle/scooter/underbone/sportbike/electric motorbike is clearly visible.
+- vehicleType: "car" for 4-wheeled cars/SUVs/MPVs/EVs, or "motorcycle" for 2-wheeled motorcycles/scooters/matic/sport/trail/electric motorbikes.
+- make: Indonesian-market brand name (Cars: "Toyota", "Honda", "Mitsubishi", "Daihatsu", "Suzuki", "Hyundai", "Wuling", "BYD", "Chery"; Motorcycles: "Honda", "Yamaha", "Kawasaki", "Suzuki", "Vespa", "Alva", "Polytron", "Ducati", "BMW Motorrad").
+- model: Model name sold in Indonesia (Cars: "Xpander Cross", "Avanza", "Brio", "Kijang Innova Reborn", "HR-V"; Motorcycles: "Vario 160", "NMAX", "BeAT", "PCX 160", "Aerox 155", "Scoopy", "Ninja 250", "Sprint 150").
 - generation: Short generation label like "Gen 1", "Gen 2", "Gen 3".
 - yearStart, yearEnd: Production model-year span in Indonesia for that visible facelift/generation (integers).
-- bodyType: Short category like "Low MPV", "Low SUV", "Compact SUV", "MPV", "SUV", "Hatchback", "City Car", "Sedan", "Micro EV".
+- bodyType: Short category (Cars: "Low MPV", "Low SUV", "Compact SUV", "MPV", "SUV", "Hatchback", "City Car", "Sedan", "Micro EV"; Motorcycles: "Matic 110cc", "Matic 125cc", "Matic 160cc", "Maxi Matic", "Retro Matic", "Sport Fairing", "Naked Sport", "Trail", "Bebek", "Motor Listrik").
 - confidence: 0.0 to 1.0. Set < 0.55 if blurry, occluded, too far, or ambiguous.`;
 
-function buildEnrichmentPrompt(
+function buildCarEnrichmentPrompt(
   identity: NormalizedCarIdentity,
   supplementalFeatures: CarFeatures | null,
 ): string {
@@ -148,16 +166,17 @@ Car: ${identity.make} ${identity.model} (${identity.generation}, ${identity.year
 STRICT PRICING RULES (IDR):
 1. Target Indonesian used-car cash prices (OLX Indonesia, Mobil123, Oto.com, Carmudi Indonesia).
 2. CASH PRICES ONLY! Strictly discard DP, TDP, Total DP, uang muka, angsuran, cicilan, or credit-package prices.
-3. Provide 4–8 observed CASH listing prices in "pricing.samples" (integer IDR, e.g. 215000000) with short notes, plus clean "usedMin", "usedMax", and 2–4 trim "variants".
+3. Provide 4-8 observed CASH listing prices in "pricing.samples" (integer IDR, e.g. 215000000) with short notes, plus clean "usedMin", "usedMax", and 2-4 trim "variants".
 4. Include "launchNewRange" (e.g. "267jt - 286jt"), "stillSoldNew" (boolean: is this model family still sold brand new by official ATPM in Indonesia?), and "currentNewOtr" (e.g. "~325jt" or null if discontinued).
 
-RATING & INDONESIAN OWNERSHIP COST:
-- "ratingEstimate": realistic Indonesian buyer/reviewer score from 1.0 to 5.0 (1 decimal, e.g. 4.4) reflecting reliability, value, and market reputation.
+FUEL ECONOMY & OWNERSHIP COST:
+- "specs.fuelEconomy": clear realistic Indonesian combined average consumption, e.g. "~13 km/L" or "12-15 km/L" (or "~7 km/kWh" for EV).
+- "ratingEstimate": realistic Indonesian buyer/reviewer score from 1.0 to 5.0 (1 decimal, e.g. 4.4).
 - "ownershipCost": practical Indonesian ownership cost ranges in compact IDR strings:
   - "taxAnnualIdr": estimasi pajak PKB tahunan (e.g. "Rp 2,8jt - 3,6jt / thn")
   - "serviceAnnualIdr": estimasi servis rutin berkala per tahun (e.g. "Rp 2,5jt - 4jt / thn")
   - "fuelMonthlyIdr": estimasi biaya BBM/listrik per bulan asumsi 1.000 km/bln (e.g. "Rp 850rb - 1,1jt / bln")
-  - "notes": 1 short Indonesian note (max 90 chars, e.g. "Pajak progresif & wilayah dapat berbeda").
+  - "notes": 1 short Indonesian note (max 90 chars).
 
 GENERAL FEATURES (3 groups — status MUST be "standard", "trim_only", or "unavailable"):
 - safety: Airbags, ABS/EBD/VSC/HSA, 360 Camera / BSM / ADAS (TSS / Honda Sensing / Diamond Sense).
@@ -180,7 +199,7 @@ Return ONLY a valid JSON object (no commentary) with this exact shape:
     "engine": "1.5L Bensin",
     "transmission": "MT/AT",
     "seats": 7,
-    "fuelEconomy": "12-15 km/L"
+    "fuelEconomy": "~13 km/L (12-15 km/L)"
   },
   "features": {
     "safety": [{ "name": "Dual Airbags + ASC/HSA", "status": "standard" }],
@@ -199,26 +218,131 @@ Return ONLY a valid JSON object (no commentary) with this exact shape:
 }`;
 }
 
+function buildMotorcycleEnrichmentPrompt(
+  identity: NormalizedCarIdentity,
+  supplementalFeatures: CarFeatures | null,
+): string {
+  const supplementalContext = supplementalFeatures
+    ? `\nSupplemental spec-sheet signals already parsed from Oto.com (verify & fill gaps):\n${JSON.stringify(supplementalFeatures)}`
+    : "";
+
+  return `You are an Indonesian motorcycle market analyst. Use Google Search to gather accurate Indonesian market data for:
+Motorcycle: ${identity.make} ${identity.model} (${identity.generation}, ${identity.yearRange}, ${identity.bodyType})
+
+STRICT PRICING RULES (IDR):
+1. Target Indonesian used-motorcycle CASH prices (OLX Indonesia, Facebook Marketplace Indonesia, Oto.com motor).
+2. CASH PRICES ONLY! Strictly discard DP, angsuran, cicilan, or kredit motor prices.
+3. Provide 4-8 observed CASH listing prices in "pricing.samples" (integer IDR, e.g. 24500000) with short notes, plus clean "usedMin", "usedMax", and 2-3 trim "variants" (e.g. CBS vs ABS, Standard vs Connected).
+4. Include "launchNewRange" (e.g. "26jt - 29jt"), "stillSoldNew" (boolean: is this model family still sold brand new by official ATPM in Indonesia?), and "currentNewOtr" (e.g. "~31jt" or null if discontinued).
+
+FUEL ECONOMY & OWNERSHIP COST:
+- "specs.engine": compact cc + type (e.g. "155cc VVA", "160cc eSP+", "250cc 2-Silinder", "Motor Listrik 3kW").
+- "specs.transmission": e.g. "CVT", "Manual 6-Speed", "Direct Drive EV".
+- "specs.seats": 2 (or 1 for single-seater).
+- "specs.fuelEconomy": clear realistic Indonesian combined average consumption, e.g. "~42 km/L" or "40-46 km/L" (or "~100 km/charge" for electric motorbike).
+- "ratingEstimate": realistic Indonesian rider/reviewer score from 1.0 to 5.0 (1 decimal, e.g. 4.6).
+- "ownershipCost": practical Indonesian motorcycle ownership cost ranges in compact IDR strings:
+  - "taxAnnualIdr": estimasi pajak PKB motor tahunan (e.g. "Rp 350rb - 550rb / thn")
+  - "serviceAnnualIdr": estimasi servis rutin + oli per tahun (e.g. "Rp 600rb - 1,1jt / thn")
+  - "fuelMonthlyIdr": estimasi biaya BBM/charge per bulan asumsi 600 km/bln (e.g. "Rp 160rb - 220rb / bln")
+  - "notes": 1 short Indonesian note (max 90 chars).
+
+GENERAL FEATURES (3 groups — status MUST be "standard", "trim_only", or "unavailable"):
+- safety: ABS / Dual-Channel ABS, CBS / Double Disc Brake, Traction Control (TCS / HSTC).
+- comfort: Smart Key / Keyless, Idling Stop (ISS / SSS), Bagasi Luas / Helm-in, USB Charger.
+- infotainment: Full Digital Speedometer, Y-Connect / RoadSync / Smartphone App, Full LED Lighting + Hazard.
+${supplementalContext}
+
+Return ONLY a valid JSON object (no commentary) with this exact shape:
+{
+  "pricing": {
+    "usedMin": 23000000,
+    "usedMax": 28500000,
+    "samples": [{ "priceIdr": 25500000, "note": "Cash 2022 ABS" }],
+    "variants": [{ "label": "CBS", "min": 23000000, "max": 25500000 }, { "label": "ABS", "min": 26000000, "max": 28500000 }],
+    "launchNewRange": "26jt - 29jt",
+    "stillSoldNew": true,
+    "currentNewOtr": "~31jt"
+  },
+  "specs": {
+    "engine": "155cc VVA",
+    "transmission": "CVT",
+    "seats": 2,
+    "fuelEconomy": "~42 km/L"
+  },
+  "features": {
+    "safety": [{ "name": "Dual-Channel ABS + TCS", "status": "trim_only" }],
+    "comfort": [{ "name": "Smart Key / Keyless + USB Charger", "status": "standard" }],
+    "infotainment": [{ "name": "Full Digital Panel + Full LED", "status": "standard" }]
+  },
+  "ratingEstimate": 4.6,
+  "ownershipCost": {
+    "taxAnnualIdr": "Rp 400rb - 550rb / thn",
+    "serviceAnnualIdr": "Rp 700rb - 1,2jt / thn",
+    "fuelMonthlyIdr": "Rp 180rb - 240rb / bln",
+    "notes": "Estimasi Jabodetabek; biaya servis & BBM tergantung jarak tempuh."
+  },
+  "pros": ["Posisi duduk nyaman untuk harian & touring", "Tenaga responsif dengan VVA"],
+  "cons": ["Bobot cukup berat saat parkir", "Suspensi belakang agak keras di jalan rusak"]
+}`;
+}
+
+function buildEnrichmentPrompt(
+  identity: NormalizedCarIdentity,
+  supplementalFeatures: CarFeatures | null,
+): string {
+  if (identity.vehicleType === "motorcycle") {
+    return buildMotorcycleEnrichmentPrompt(identity, supplementalFeatures);
+  }
+  return buildCarEnrichmentPrompt(identity, supplementalFeatures);
+}
+
+function buildCandidateList(
+  primary: string,
+  fallbacks: readonly string[],
+): string[] {
+  return [primary, ...fallbacks.filter((candidate) => candidate !== primary)];
+}
+
 export function createGeminiCarScanner(options: {
   apiKey: string;
   model?: string;
+  visionModel?: string;
+  enrichModel?: string;
 }): {
   vision: CarVisionIdentifier;
   enricher: CarMarketEnricher;
 } {
   const ai = new GoogleGenAI({ apiKey: options.apiKey });
-  const primaryModel = options.model?.trim() || DEFAULT_GEMINI_MODEL;
-  const candidateModels = [
-    primaryModel,
-    ...FALLBACK_GEMINI_MODELS.filter((candidate) => candidate !== primaryModel),
-  ];
+
+  const primaryVisionModel =
+    options.visionModel?.trim() ||
+    options.model?.trim() ||
+    DEFAULT_VISION_MODEL;
+  const primaryEnrichModel =
+    options.enrichModel?.trim() ||
+    options.model?.trim() ||
+    DEFAULT_ENRICH_MODEL;
+
+  const visionCandidates = buildCandidateList(
+    primaryVisionModel,
+    VISION_FALLBACK_MODELS,
+  );
+  const enrichCandidates = buildCandidateList(
+    primaryEnrichModel,
+    ENRICH_FALLBACK_MODELS,
+  );
+
   let groundingDisabledUntilMs = 0;
 
   async function generateWithFallback(
-    buildParams: (model: string) => Parameters<typeof ai.models.generateContent>[0],
+    candidates: readonly string[],
+    buildParams: (
+      model: string,
+    ) => Parameters<typeof ai.models.generateContent>[0],
   ) {
     let lastError: unknown;
-    for (const candidateModel of candidateModels) {
+    for (const candidateModel of candidates) {
       try {
         return await ai.models.generateContent(buildParams(candidateModel));
       } catch (err) {
@@ -237,50 +361,58 @@ export function createGeminiCarScanner(options: {
         "base64",
       );
       try {
-        const response = await generateWithFallback((model) => ({
-          model,
-          contents: [
-            {
-              role: "user",
-              parts: [
-                { text: VISION_SYSTEM_PROMPT },
-                {
-                  inlineData: {
-                    mimeType: image.mimeType,
-                    data: base64Data!,
+        const response = await generateWithFallback(
+          visionCandidates,
+          (model) => ({
+            model,
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  { text: VISION_SYSTEM_PROMPT },
+                  {
+                    inlineData: {
+                      mimeType: image.mimeType,
+                      data: base64Data!,
+                    },
                   },
-                },
-              ],
-            },
-          ],
-          config: {
-            temperature: 0.1,
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: Type.OBJECT,
-              properties: {
-                isCar: { type: Type.BOOLEAN },
-                make: { type: Type.STRING },
-                model: { type: Type.STRING },
-                generation: { type: Type.STRING },
-                yearStart: { type: Type.INTEGER },
-                yearEnd: { type: Type.INTEGER },
-                bodyType: { type: Type.STRING },
-                confidence: { type: Type.NUMBER },
+                ],
               },
-              required: [
-                "isCar",
-                "make",
-                "model",
-                "generation",
-                "yearStart",
-                "yearEnd",
-                "bodyType",
-                "confidence",
-              ],
+            ],
+            config: {
+              temperature: 0.1,
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: Type.OBJECT,
+                properties: {
+                  isCar: { type: Type.BOOLEAN },
+                  vehicleType: {
+                    type: Type.STRING,
+                    enum: ["car", "motorcycle"],
+                  },
+                  make: { type: Type.STRING },
+                  model: { type: Type.STRING },
+                  generation: { type: Type.STRING },
+                  yearStart: { type: Type.INTEGER },
+                  yearEnd: { type: Type.INTEGER },
+                  bodyType: { type: Type.STRING },
+                  confidence: { type: Type.NUMBER },
+                },
+                required: [
+                  "isCar",
+                  "vehicleType",
+                  "make",
+                  "model",
+                  "generation",
+                  "yearStart",
+                  "yearEnd",
+                  "bodyType",
+                  "confidence",
+                ],
+              },
             },
-          },
-        }));
+          }),
+        );
 
         const text = response.text ?? "";
         const parsed = VisionOutputSchema.parse(
@@ -305,7 +437,7 @@ export function createGeminiCarScanner(options: {
       if (canTryGrounding) {
         try {
           const groundedResponse = await ai.models.generateContent({
-            model: primaryModel,
+            model: primaryEnrichModel,
             contents: prompt,
             config: {
               temperature: 0.2,
@@ -322,14 +454,17 @@ export function createGeminiCarScanner(options: {
       }
 
       if (!text.trim()) {
-        const directResponse = await generateWithFallback((model) => ({
-          model,
-          contents: prompt,
-          config: {
-            temperature: 0.2,
-            responseMimeType: "application/json",
-          },
-        }));
+        const directResponse = await generateWithFallback(
+          enrichCandidates,
+          (model) => ({
+            model,
+            contents: prompt,
+            config: {
+              temperature: 0.2,
+              responseMimeType: "application/json",
+            },
+          }),
+        );
         text = directResponse.text ?? "";
       }
 

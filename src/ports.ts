@@ -5,6 +5,7 @@ import type {
   CarRating,
   CarSpecs,
   OwnershipCost,
+  VehicleType,
 } from "./scan/schema.js";
 import type { NormalizedCarIdentity } from "./scan/slug.js";
 
@@ -106,6 +107,7 @@ export interface VisionIdentification {
   yearStart: number;
   yearEnd: number;
   bodyType: string;
+  vehicleType?: VehicleType;
   confidence: number;
 }
 

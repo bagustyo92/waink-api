@@ -16,7 +16,11 @@ import type {
   RefreshCooldownResult,
   SessionRecord,
 } from "../src/ports.js";
-import type { CarProfileData } from "../src/scan/schema.js";
+import {
+  ScanFoundResponseSchema,
+  ScanIdentifiedResponseSchema,
+  type CarProfileData,
+} from "../src/scan/schema.js";
 import { normalizeCarIdentity } from "../src/scan/slug.js";
 
 const ORIGIN = "https://waink-web.vercel.app";
@@ -493,7 +497,7 @@ describe("WAiNK v2.2 Security, Persistent Sessions, Manual Search & Oto Metadata
     expect(await seventh.json()).toMatchObject({ error: "RATE_LIMIT_EXCEEDED" });
   });
 
-  it("extracts Oto.com JSON-LD AggregateRating, retries base model slugs, and falls back to Google site:oto.com on 404", async () => {
+  it("extracts Oto.com JSON-LD AggregateRating, retries base model slugs, and falls back directly to Oto.com internal search on 404 (never Google)", async () => {
     expect(buildOtoCandidateModelSlugs("Kijang Innova Reborn")).toEqual([
       "kijang-innova-reborn",
       "kijang-innova",
@@ -545,13 +549,129 @@ describe("WAiNK v2.2 Security, Persistent Sessions, Manual Search & Oto Metadata
       sourceLabel: "41 ulasan Oto.com",
     });
 
-    // When all Oto URLs 404, falls back cleanly to Google site:oto.com search
+    // When all Oto model URLs 404, falls back directly to Oto.com internal search (never Google Search)
     const fallbackFetcher = createLightSpecFetcher({
       fetchFn: async () => new Response("Not Found", { status: 404 }),
     });
     const fallbackMeta = await fallbackFetcher.fetchMetadata!(identity);
-    expect(fallbackMeta.verifiedOtoUrl).toContain("https://www.google.com/search?q=");
-    expect(fallbackMeta.verifiedOtoUrl).toContain("site%3Aoto.com");
+    expect(fallbackMeta.verifiedOtoUrl).toBe(
+      "https://www.oto.com/search?q=Toyota%20Kijang%20Innova%20Reborn",
+    );
+    expect(fallbackMeta.verifiedOtoUrl).not.toContain("google.com");
     expect(fallbackMeta.rating).toBeNull();
+
+    // Motorcycle identity resolves /motor-baru/ URLs
+    const motorFetcher = createLightSpecFetcher({
+      fetchFn: async (input) => {
+        const url = String(input);
+        if (url === "https://www.oto.com/motor-baru/honda/vario-160") {
+          return new Response(sampleHtml, { status: 200 });
+        }
+        return new Response("Not Found", { status: 404 });
+      },
+    });
+    const motorIdentity = normalizeCarIdentity({
+      make: "Honda",
+      model: "Vario 160",
+      generation: "Gen 1",
+      yearStart: 2022,
+      yearEnd: 2026,
+      bodyType: "Matic 160cc",
+      vehicleType: "motorcycle",
+      confidence: 0.94,
+    });
+    const motorMeta = await motorFetcher.fetchMetadata!(motorIdentity);
+    expect(motorMeta.verifiedOtoUrl).toBe("https://www.oto.com/motor-baru/honda/vario-160");
+  });
+
+  it("supports 2-stage progressive scan (/api/scan/identify -> /api/scan/enrich), motorcycle links, and auto-upgrades legacy cached Google Oto links", async () => {
+    const redis = new FullMockRedis();
+    const { app, visionIdentify, enrich } = buildApp({
+      redis,
+      visionIdentify: vi.fn(async () => ({
+        isCar: true,
+        vehicleType: "motorcycle" as const,
+        make: "Yamaha",
+        model: "NMAX",
+        generation: "Gen 2",
+        yearStart: 2020,
+        yearEnd: 2026,
+        bodyType: "Maxi Matic",
+        confidence: 0.95,
+      })),
+    });
+
+    // Stage 1: /api/scan/identify on cache miss -> returns IDENTIFIED without deducting primary daily quota
+    const identifyRes = await app.request("/api/scan/identify", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Authorization: "Bearer valid-google-jwt" },
+      body: makeForm(),
+    });
+    expect(identifyRes.status).toBe(200);
+    const identified = ScanIdentifiedResponseSchema.parse(await identifyRes.json());
+    expect(identified).toMatchObject({
+      status: "IDENTIFIED",
+      slug: "yamaha-nmax-gen2-2020-2026",
+      identity: {
+        make: "Yamaha",
+        model: "NMAX",
+        vehicleType: "motorcycle",
+      },
+      quotaRemaining: 5,
+    });
+    expect(visionIdentify).toHaveBeenCalledTimes(1);
+    expect(enrich).not.toHaveBeenCalled();
+
+    // Stage 2: /api/scan/enrich -> enriches, deducts 1 quota, omits mobil123 for motorcycle, keeps oto.com URL
+    const enrichRes = await app.request("/api/scan/enrich", {
+      method: "POST",
+      headers: {
+        Origin: ORIGIN,
+        Authorization: "Bearer valid-google-jwt",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        slug: identified.slug,
+        identity: identified.identity,
+      }),
+    });
+    expect(enrichRes.status).toBe(200);
+    const enrichedBody = ScanFoundResponseSchema.parse(await enrichRes.json());
+    expect(enrichedBody).toMatchObject({
+      status: "FOUND",
+      source: "fresh",
+      quotaRemaining: 4,
+      identity: {
+        vehicleType: "motorcycle",
+      },
+    });
+    expect(enrichedBody.quickLinks.mobil123).toBeUndefined();
+    expect(enrichedBody.quickLinks.oto).toContain("https://www.oto.com/");
+    expect(enrich).toHaveBeenCalledTimes(1);
+
+    // Stage 1 repeat after cache populated -> short-circuits straight to FOUND (cache hit) & auto-upgrades legacy Google URL
+    const cached = redis.carCache.get("car:v2:yamaha-nmax-gen2-2020-2026")!;
+    redis.carCache.set("car:v2:yamaha-nmax-gen2-2020-2026", {
+      ...cached,
+      quickLinks: {
+        ...cached.quickLinks,
+        oto: "https://www.google.com/search?q=site%3Aoto.com+Yamaha+NMAX",
+      },
+    });
+
+    const repeatIdentify = await app.request("/api/scan/identify", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Authorization: "Bearer valid-google-jwt" },
+      body: makeForm(),
+    });
+    expect(repeatIdentify.status).toBe(200);
+    const repeatBody = ScanFoundResponseSchema.parse(await repeatIdentify.json());
+    expect(repeatBody).toMatchObject({
+      status: "FOUND",
+      source: "cache",
+      quotaRemaining: 4,
+    });
+    expect(repeatBody.quickLinks.oto).toBe("https://www.oto.com/motor-baru/yamaha/nmax");
+    expect(repeatBody.quickLinks.oto).not.toContain("google.com");
   });
 });

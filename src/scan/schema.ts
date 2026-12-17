@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+export const VehicleTypeSchema = z.enum(["car", "motorcycle"]);
+export type VehicleType = z.infer<typeof VehicleTypeSchema>;
+
 export const FeatureStatusSchema = z.enum([
   "standard",
   "trim_only",
@@ -32,6 +35,7 @@ export const CarIdentitySchema = z.object({
   generation: z.string().min(1),
   yearRange: z.string().min(1),
   bodyType: z.string().min(1),
+  vehicleType: VehicleTypeSchema.optional().default("car"),
   confidence: z.number().min(0).max(1),
 });
 export type CarIdentity = z.infer<typeof CarIdentitySchema>;
@@ -57,7 +61,7 @@ export type CarSpecs = z.infer<typeof CarSpecsSchema>;
 export const QuickLinksSchema = z.object({
   fbMarketplace: z.string().url(),
   olx: z.string().url(),
-  mobil123: z.string().url(),
+  mobil123: z.string().url().optional(),
   oto: z.string().url(),
 });
 export type QuickLinks = z.infer<typeof QuickLinksSchema>;
@@ -106,6 +110,17 @@ export const ScanFoundResponseSchema = CarProfileDataSchema.extend({
 }).merge(QuotaFieldsSchema);
 export type ScanFoundResponse = z.infer<typeof ScanFoundResponseSchema>;
 
+export const ScanIdentifiedResponseSchema = z
+  .object({
+    status: z.literal("IDENTIFIED"),
+    slug: z.string().min(1),
+    identity: CarIdentitySchema,
+  })
+  .merge(QuotaFieldsSchema);
+export type ScanIdentifiedResponse = z.infer<
+  typeof ScanIdentifiedResponseSchema
+>;
+
 export const ScanUnknownResponseSchema = z
   .object({
     status: z.literal("UNKNOWN"),
@@ -120,3 +135,10 @@ export const ScanResponseSchema = z.discriminatedUnion("status", [
   ScanUnknownResponseSchema,
 ]);
 export type ScanResponse = z.infer<typeof ScanResponseSchema>;
+
+export const ScanIdentifyResponseSchema = z.discriminatedUnion("status", [
+  ScanFoundResponseSchema,
+  ScanIdentifiedResponseSchema,
+  ScanUnknownResponseSchema,
+]);
+export type ScanIdentifyResponse = z.infer<typeof ScanIdentifyResponseSchema>;

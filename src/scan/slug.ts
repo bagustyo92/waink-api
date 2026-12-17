@@ -1,3 +1,5 @@
+import type { VehicleType } from "./schema.js";
+
 export interface RawCarIdentity {
   make: string;
   model: string;
@@ -5,6 +7,7 @@ export interface RawCarIdentity {
   yearStart: number;
   yearEnd: number;
   bodyType: string;
+  vehicleType?: VehicleType;
   confidence: number;
 }
 
@@ -17,6 +20,7 @@ export interface NormalizedCarIdentity {
   yearEnd: number;
   yearRange: string;
   bodyType: string;
+  vehicleType: VehicleType;
   confidence: number;
 }
 
@@ -28,6 +32,7 @@ interface CanonicalCarAlias {
   yearStart: number;
   yearEnd: number;
   defaultBodyType: string;
+  vehicleType?: VehicleType;
   aliases: string[];
 }
 
@@ -371,6 +376,183 @@ const INDONESIAN_CAR_ALIASES: readonly CanonicalCarAlias[] = [
     defaultBodyType: "Compact SUV",
     aliases: ["hyundai creta", "hyundai creta prime", "hyundai creta alpha"],
   },
+  // Popular Indonesian motorcycles (maximize Redis cache hit rate for 2-wheelers too)
+  {
+    make: "Honda",
+    model: "BeAT",
+    generation: "Gen 5",
+    genSlug: "gen5",
+    yearStart: 2020,
+    yearEnd: 2026,
+    defaultBodyType: "Matic 110cc",
+    vehicleType: "motorcycle",
+    aliases: ["honda beat", "honda beat street", "honda all new beat", "honda beat deluxe"],
+  },
+  {
+    make: "Honda",
+    model: "Vario 125",
+    generation: "Gen 3",
+    genSlug: "gen3",
+    yearStart: 2018,
+    yearEnd: 2026,
+    defaultBodyType: "Matic 125cc",
+    vehicleType: "motorcycle",
+    aliases: ["honda vario 125", "honda new vario 125", "honda vario 125 esp"],
+  },
+  {
+    make: "Honda",
+    model: "Vario 160",
+    generation: "Gen 1",
+    genSlug: "gen1",
+    yearStart: 2022,
+    yearEnd: 2026,
+    defaultBodyType: "Matic 160cc",
+    vehicleType: "motorcycle",
+    aliases: ["honda vario 160", "honda all new vario 160", "honda vario 160 abs", "honda vario 160 cbs"],
+  },
+  {
+    make: "Honda",
+    model: "PCX 160",
+    generation: "Gen 3",
+    genSlug: "gen3",
+    yearStart: 2021,
+    yearEnd: 2026,
+    defaultBodyType: "Maxi Matic",
+    vehicleType: "motorcycle",
+    aliases: ["honda pcx 160", "honda pcx", "honda all new pcx 160", "honda pcx 160 abs"],
+  },
+  {
+    make: "Honda",
+    model: "ADV 160",
+    generation: "Gen 2",
+    genSlug: "gen2",
+    yearStart: 2022,
+    yearEnd: 2026,
+    defaultBodyType: "Adventure Matic",
+    vehicleType: "motorcycle",
+    aliases: ["honda adv 160", "honda adv", "honda new adv 160"],
+  },
+  {
+    make: "Honda",
+    model: "Scoopy",
+    generation: "Gen 5",
+    genSlug: "gen5",
+    yearStart: 2020,
+    yearEnd: 2026,
+    defaultBodyType: "Retro Matic",
+    vehicleType: "motorcycle",
+    aliases: ["honda scoopy", "honda new scoopy", "honda scoopy stylish", "honda scoopy prestige"],
+  },
+  {
+    make: "Honda",
+    model: "Stylo 160",
+    generation: "Gen 1",
+    genSlug: "gen1",
+    yearStart: 2024,
+    yearEnd: 2026,
+    defaultBodyType: "Retro Matic",
+    vehicleType: "motorcycle",
+    aliases: ["honda stylo 160", "honda stylo", "honda stylo 160 abs"],
+  },
+  {
+    make: "Yamaha",
+    model: "NMAX",
+    generation: "Gen 2",
+    genSlug: "gen2",
+    yearStart: 2020,
+    yearEnd: 2026,
+    defaultBodyType: "Maxi Matic",
+    vehicleType: "motorcycle",
+    aliases: ["yamaha nmax", "yamaha nmax 155", "yamaha all new nmax", "yamaha nmax turbo", "yamaha nmax neo"],
+  },
+  {
+    make: "Yamaha",
+    model: "Aerox 155",
+    generation: "Gen 2",
+    genSlug: "gen2",
+    yearStart: 2020,
+    yearEnd: 2026,
+    defaultBodyType: "Sport Matic",
+    vehicleType: "motorcycle",
+    aliases: ["yamaha aerox", "yamaha aerox 155", "yamaha all new aerox 155", "yamaha aerox alpha"],
+  },
+  {
+    make: "Yamaha",
+    model: "Fazzio",
+    generation: "Gen 1",
+    genSlug: "gen1",
+    yearStart: 2022,
+    yearEnd: 2026,
+    defaultBodyType: "Retro Matic",
+    vehicleType: "motorcycle",
+    aliases: ["yamaha fazzio", "yamaha fazzio hybrid", "yamaha fazzio lux", "yamaha fazzio neo"],
+  },
+  {
+    make: "Yamaha",
+    model: "Grand Filano",
+    generation: "Gen 1",
+    genSlug: "gen1",
+    yearStart: 2023,
+    yearEnd: 2026,
+    defaultBodyType: "Retro Matic",
+    vehicleType: "motorcycle",
+    aliases: ["yamaha grand filano", "yamaha filano", "yamaha grand filano hybrid"],
+  },
+  {
+    make: "Yamaha",
+    model: "XMAX 250",
+    generation: "Gen 2",
+    genSlug: "gen2",
+    yearStart: 2023,
+    yearEnd: 2026,
+    defaultBodyType: "Maxi Matic 250cc",
+    vehicleType: "motorcycle",
+    aliases: ["yamaha xmax", "yamaha xmax 250", "yamaha xmax connected", "yamaha xmax tech max"],
+  },
+  {
+    make: "Kawasaki",
+    model: "Ninja 250",
+    generation: "Gen 2",
+    genSlug: "gen2",
+    yearStart: 2018,
+    yearEnd: 2026,
+    defaultBodyType: "Sport Fairing",
+    vehicleType: "motorcycle",
+    aliases: ["kawasaki ninja 250", "kawasaki ninja 250 fi", "kawasaki new ninja 250"],
+  },
+  {
+    make: "Kawasaki",
+    model: "Ninja ZX-25R",
+    generation: "Gen 1",
+    genSlug: "gen1",
+    yearStart: 2020,
+    yearEnd: 2026,
+    defaultBodyType: "Sport 4-Silinder",
+    vehicleType: "motorcycle",
+    aliases: ["kawasaki zx25r", "kawasaki zx-25r", "kawasaki ninja zx-25r", "kawasaki ninja zx25r"],
+  },
+  {
+    make: "Vespa",
+    model: "Sprint 150",
+    generation: "Gen 1",
+    genSlug: "gen1",
+    yearStart: 2018,
+    yearEnd: 2026,
+    defaultBodyType: "Retro Scooter",
+    vehicleType: "motorcycle",
+    aliases: ["vespa sprint", "vespa sprint 150", "vespa sprint s", "vespa sprint s 150"],
+  },
+  {
+    make: "Vespa",
+    model: "Primavera 150",
+    generation: "Gen 1",
+    genSlug: "gen1",
+    yearStart: 2018,
+    yearEnd: 2026,
+    defaultBodyType: "Retro Scooter",
+    vehicleType: "motorcycle",
+    aliases: ["vespa primavera", "vespa primavera 150", "vespa primavera s"],
+  },
 ];
 
 export function slugifyAscii(input: string): string {
@@ -464,6 +646,8 @@ export function normalizeCarIdentity(
 
   const matchedAlias = findMatchingAlias(raw.make, raw.model, yearStart, yearEnd);
   if (matchedAlias) {
+    const vehicleType: VehicleType =
+      raw.vehicleType ?? matchedAlias.vehicleType ?? "car";
     const slug = `${slugifyAscii(matchedAlias.make)}-${slugifyAscii(matchedAlias.model)}-${matchedAlias.genSlug}-${matchedAlias.yearStart}-${matchedAlias.yearEnd}`;
     return {
       slug,
@@ -474,6 +658,7 @@ export function normalizeCarIdentity(
       yearEnd: matchedAlias.yearEnd,
       yearRange: `${matchedAlias.yearStart}-${matchedAlias.yearEnd}`,
       bodyType: raw.bodyType.trim() || matchedAlias.defaultBodyType,
+      vehicleType,
       confidence,
     };
   }
@@ -483,6 +668,7 @@ export function normalizeCarIdentity(
   const generation = raw.generation.trim() || "Gen 1";
   const genSlug = normalizeGenerationSlug(generation);
   const slug = `${slugifyAscii(make)}-${slugifyAscii(model)}-${genSlug}-${yearStart}-${yearEnd}`;
+  const vehicleType: VehicleType = raw.vehicleType ?? "car";
 
   return {
     slug,
@@ -492,7 +678,8 @@ export function normalizeCarIdentity(
     yearStart,
     yearEnd,
     yearRange: `${yearStart}-${yearEnd}`,
-    bodyType: raw.bodyType.trim() || "Mobil",
+    bodyType: raw.bodyType.trim() || (vehicleType === "motorcycle" ? "Motor" : "Mobil"),
+    vehicleType,
     confidence,
   };
 }

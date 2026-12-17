@@ -6,6 +6,8 @@ export interface RuntimeConfig extends ApiConfig {
   upstashRedisRestToken: string;
   geminiApiKey: string;
   geminiModel?: string;
+  geminiVisionModel?: string;
+  geminiEnrichModel?: string;
 }
 
 function parseCsvList(raw: string | undefined): string[] {
@@ -78,5 +80,7 @@ export function loadRuntimeConfig(
     ),
     geminiApiKey: requireEnv(env, "GEMINI_API_KEY"),
     geminiModel: env.GEMINI_MODEL?.trim() || undefined,
+    geminiVisionModel: env.GEMINI_VISION_MODEL?.trim() || undefined,
+    geminiEnrichModel: env.GEMINI_ENRICH_MODEL?.trim() || undefined,
   };
 }
