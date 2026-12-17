@@ -8,6 +8,24 @@ export interface RuntimeConfig extends ApiConfig {
   geminiModel?: string;
   geminiVisionModel?: string;
   geminiEnrichModel?: string;
+  geminiEnableGrounding: boolean;
+}
+
+function parseBooleanFlag(
+  raw: string | undefined,
+  fallback: boolean,
+): boolean {
+  if (!raw || raw.trim().length === 0) {
+    return fallback;
+  }
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === "true" || normalized === "1" || normalized === "yes") {
+    return true;
+  }
+  if (normalized === "false" || normalized === "0" || normalized === "no") {
+    return false;
+  }
+  return fallback;
 }
 
 function parseCsvList(raw: string | undefined): string[] {
@@ -82,5 +100,6 @@ export function loadRuntimeConfig(
     geminiModel: env.GEMINI_MODEL?.trim() || undefined,
     geminiVisionModel: env.GEMINI_VISION_MODEL?.trim() || undefined,
     geminiEnrichModel: env.GEMINI_ENRICH_MODEL?.trim() || undefined,
+    geminiEnableGrounding: parseBooleanFlag(env.GEMINI_ENABLE_GROUNDING, false),
   };
 }

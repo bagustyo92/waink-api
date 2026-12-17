@@ -39,7 +39,7 @@ Companion frontend repository: **[`waink-web`](https://github.com/bagustyo92/wai
 1. **Auth & Guardrails:** Verifies the user's Google ID Token (`Authorization: Bearer <id_token>`) statelessly via Google JWKS, enforces exact-origin CORS (`Vary: Origin`), and applies atomic daily rate limits in Upstash Redis (resetting at `00:00 WIB / Asia/Jakarta`).
 2. **Step 1 — Vision Identification:** Sends the cropped car frame to Gemini Vision to extract canonical make, model, generation, and year range (`make-model-gen-yearStart-yearEnd`). Immediately zeroes and releases the ephemeral image buffer from RAM.
 3. **30-Day Redis Cache (`car:<slug>`):** Returns cached car profiles in milliseconds on cache HIT without calling Step 2.
-4. **Step 2 — Hybrid Enrichment (Cache MISS / Force Refresh):** Combines Gemini + Google Search Grounding (with Indonesian cash-only price filtering to exclude DP/credit-only ads) and optional lightweight HTML/JSON-LD spec fetching (`fetch` + `cheerio`) to populate used price ranges by trim, launch price, new-sale status, 3-category general features (`safety`, `comfort`, `infotainment`), and pros/cons.
+4. **Step 2 — Hybrid Enrichment (Cache MISS / Force Refresh):** Combines Gemini (Google Search Grounding is opt-in via `GEMINI_ENABLE_GROUNDING`, with Indonesian cash-only price filtering to exclude DP/credit-only ads) and optional lightweight HTML/JSON-LD spec fetching (`fetch` + `cheerio`) to populate used price ranges by trim, launch price, new-sale status, 3-category general features (`safety`, `comfort`, `infotainment`), and pros/cons.
 
 ![WAiNK High-Level Architecture](./docs/diagrams/01-high-level-architecture.svg)
 
@@ -50,7 +50,7 @@ Companion frontend repository: **[`waink-web`](https://github.com/bagustyo92/wai
 - **Strict Cross-Origin Security:** Exact `CORS_ORIGINS` allowlist (no `*` wildcard), `OPTIONS 204` preflight, and guaranteed CORS headers on all responses including `401`, `413`, `429`, `500`, and `502`.
 - **Stateless Google JWT Auth:** Validates signature, audience (`GOOGLE_CLIENT_ID`), and expiry using `google-auth-library` with optional `ALLOWED_EMAILS` private-mode allowlist.
 - **Dual Daily Rate Limiting:** Atomic per-user (`DAILY_LIMIT_USER`, default `15/day`) and global (`DAILY_LIMIT_GLOBAL`, default `200/day`) quotas using SHA-256 hashed email keys, resetting at `00:00 WIB`.
-- **2-Step Scan & Hybrid Enrichment:** Gemini Vision + 30-day Upstash Redis cache + Gemini Search Grounding + lightweight `cheerio` spec enrichment.
+- **2-Step Scan & Hybrid Enrichment:** Gemini Vision + 30-day Upstash Redis cache + Gemini enrichment (opt-in Search Grounding) + lightweight `cheerio` spec enrichment.
 - **Force Refresh with 1-Hour Cooldown:** Supports both multipart image refresh and JSON slug-only refresh (`POST /api/scan`) with a per-car 1-hour cooldown to protect free-tier quotas.
 - **Zero-Photo Persistence (UU PDP):** Uploaded frames live only in RAM during Step 1, are zeroed immediately after Vision completes, and are never logged or saved to object storage.
 
@@ -130,7 +130,11 @@ Edit `.env` with your real local/personal credentials (`.env` is gitignored and 
 | `ALLOWED_EMAILS` | No | `""` | Optional comma-separated email whitelist for private mode. Leave empty to allow any verified Google account. |
 | `UPSTASH_REDIS_REST_URL` | **Yes** | — | Upstash Redis REST endpoint (also falls back to `KV_REST_API_URL`). |
 | `UPSTASH_REDIS_REST_TOKEN` | **Yes** | — | Upstash Redis REST token (also falls back to `KV_REST_API_TOKEN`). |
-| `GEMINI_API_KEY` | **Yes** | — | Google AI Studio Gemini API key for Vision & Search Grounding. |
+| `GEMINI_API_KEY` | **Yes** | — | Google AI Studio Gemini API key for Vision & enrichment. |
+| `GEMINI_VISION_MODEL` | No | `gemini-3.5-flash-lite` | Step 1 model. Times out after 9s, then falls back to the next lite model. |
+| `GEMINI_ENRICH_MODEL` | No | `gemini-3.1-flash-lite` | Step 2 model. Times out after 10s, then falls back to the next lite model. |
+| `GEMINI_MODEL` | No | — | Sets both models at once; the two variables above take precedence. |
+| `GEMINI_ENABLE_GROUNDING` | No | `false` | Opt-in Google Search Grounding. Leave off on the Free Tier, where it only adds a `429` roundtrip. |
 | `DAILY_LIMIT_USER` | No | `15` | Maximum scans per user per day (resets at `00:00 WIB`). |
 | `DAILY_LIMIT_GLOBAL` | No | `200` | Maximum scans globally across all users per day (resets at `00:00 WIB`). |
 

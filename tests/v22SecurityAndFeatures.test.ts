@@ -1,9 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  createGeminiCarScanner,
+  DEFAULT_ENRICH_MODEL,
+  DEFAULT_VISION_MODEL,
+} from "../src/adapters/geminiScanner.js";
+import {
   buildOtoCandidateModelSlugs,
   createLightSpecFetcher,
   parseOtoHtmlMetadata,
 } from "../src/adapters/specFetcher.js";
+import { loadRuntimeConfig } from "../src/config.js";
 import { createApp } from "../src/app.js";
 import type {
   ApiConfig,
@@ -673,5 +679,152 @@ describe("WAiNK v2.2 Security, Persistent Sessions, Manual Search & Oto Metadata
     });
     expect(repeatBody.quickLinks.oto).toBe("https://www.oto.com/motor-baru/yamaha/nmax");
     expect(repeatBody.quickLinks.oto).not.toContain("google.com");
+  });
+
+  it("uses speed-first split Gemini defaults, skips grounding by default, and falls back on timeout", async () => {
+    expect(DEFAULT_VISION_MODEL).toBe("gemini-3.5-flash-lite");
+    expect(DEFAULT_ENRICH_MODEL).toBe("gemini-3.1-flash-lite");
+
+    const runtimeCfg = loadRuntimeConfig({
+      GOOGLE_CLIENT_ID: "cid",
+      UPSTASH_REDIS_REST_URL: "https://redis.example.com",
+      UPSTASH_REDIS_REST_TOKEN: "tok",
+      GEMINI_API_KEY: "key",
+    });
+    expect(runtimeCfg.geminiEnableGrounding).toBe(false);
+
+    const calls: Array<{ model: string; hasTools: boolean }> = [];
+    const generateContent = vi.fn(
+      async (params: {
+        model: string;
+        config?: { tools?: unknown[]; abortSignal?: AbortSignal };
+      }) => {
+        calls.push({
+          model: params.model,
+          hasTools: Boolean(params.config?.tools?.length),
+        });
+        // Simulate first Vision model hanging until abortSignal fires
+        if (calls.length === 1) {
+          return await new Promise<never>((_resolve, reject) => {
+            params.config?.abortSignal?.addEventListener("abort", () => {
+              const abortErr = new Error("This operation was aborted");
+              abortErr.name = "AbortError";
+              reject(abortErr);
+            });
+          });
+        }
+        if (calls.length === 2) {
+          return {
+            text: JSON.stringify({
+              isCar: true,
+              vehicleType: "car",
+              make: "Mazda",
+              model: "CX-60",
+              generation: "Gen 1",
+              yearStart: 2023,
+              yearEnd: 2024,
+              bodyType: "SUV",
+              confidence: 0.94,
+            }),
+          };
+        }
+        return {
+          text: JSON.stringify({
+            pricing: {
+              usedMin: 750_000_000,
+              usedMax: 880_000_000,
+              samples: [{ priceIdr: 820_000_000, note: "Cash 2024" }],
+              variants: [{ label: "Kuro AWD", min: 800_000_000, max: 880_000_000 }],
+              launchNewRange: "1.18M",
+              stillSoldNew: true,
+              currentNewOtr: "~1.18M",
+            },
+            specs: {
+              engine: "3.3L Turbo Hybrid",
+              transmission: "AT 8-Speed",
+              seats: 5,
+              fuelEconomy: "~12 km/L",
+            },
+            features: {
+              safety: [{ name: "i-Activsense", status: "standard" }],
+              comfort: [{ name: "Panoramic Sunroof", status: "standard" }],
+              infotainment: [{ name: "Apple CarPlay", status: "standard" }],
+            },
+            ratingEstimate: 4.7,
+            pros: ["Handling tajam"],
+            cons: ["Harga tinggi"],
+          }),
+        };
+      },
+    );
+
+    const { vision, enricher } = createGeminiCarScanner({
+      apiKey: "test-key",
+      visionTimeoutMs: 25,
+      enrichTimeoutMs: 250,
+      aiClient: {
+        models: {
+          generateContent: generateContent as unknown as never,
+        },
+      },
+    });
+
+    const visionResult = await vision.identify({
+      bytes: TINY_JPEG,
+      mimeType: "image/jpeg",
+    });
+    expect(visionResult.make).toBe("Mazda");
+    expect(calls[0]).toEqual({ model: "gemini-3.5-flash-lite", hasTools: false });
+    expect(calls[1]).toEqual({ model: "gemini-3.1-flash-lite", hasTools: false });
+
+    const identity = normalizeCarIdentity({
+      make: "Mazda",
+      model: "CX-60",
+      generation: "Gen 1",
+      yearStart: 2023,
+      yearEnd: 2024,
+      bodyType: "SUV",
+      vehicleType: "car",
+      confidence: 0.94,
+    });
+    const enriched = await enricher.enrich(identity, null);
+    expect(enriched.pricing.fallbackMin).toBe(750_000_000);
+    // Skipped grounding by default and went straight to gemini-3.1-flash-lite JSON
+    expect(calls[2]).toEqual({ model: "gemini-3.1-flash-lite", hasTools: false });
+    expect(calls).toHaveLength(3);
+  });
+
+  it("caps specFetcher overall wall time so slow Oto.com responses never stall enrichment", async () => {
+    const slowFetch = vi.fn(
+      (_url: string | URL | Request, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            reject(new Error("aborted"));
+          });
+        }),
+    ) as unknown as typeof fetch;
+
+    const fetcher = createLightSpecFetcher({
+      fetchFn: slowFetch,
+      timeoutMs: 5_000,
+      overallTimeoutMs: 40,
+    });
+
+    const identity = normalizeCarIdentity({
+      make: "Mazda",
+      model: "CX-60",
+      generation: "Gen 1",
+      yearStart: 2023,
+      yearEnd: 2024,
+      bodyType: "SUV",
+      vehicleType: "car",
+      confidence: 0.95,
+    });
+
+    const started = Date.now();
+    const meta = await fetcher.fetchMetadata!(identity);
+    expect(Date.now() - started).toBeLessThan(300);
+    expect(meta.features).toBeNull();
+    expect(meta.verifiedOtoUrl).toContain("https://www.oto.com/");
   });
 });

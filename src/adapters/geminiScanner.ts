@@ -17,19 +17,19 @@ import {
 } from "../scan/schema.js";
 import type { NormalizedCarIdentity } from "../scan/slug.js";
 
-export const DEFAULT_VISION_MODEL = "gemini-3.5-flash";
-export const DEFAULT_ENRICH_MODEL = "gemini-3.5-flash-lite";
+export const DEFAULT_VISION_MODEL = "gemini-3.5-flash-lite";
+export const DEFAULT_ENRICH_MODEL = "gemini-3.1-flash-lite";
+export const DEFAULT_VISION_TIMEOUT_MS = 9_000;
+export const DEFAULT_ENRICH_TIMEOUT_MS = 10_000;
 
 const VISION_FALLBACK_MODELS = [
-  "gemini-3.5-flash",
   "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
 ] as const;
 
 const ENRICH_FALLBACK_MODELS = [
-  "gemini-3.5-flash-lite",
-  "gemini-3.5-flash",
   "gemini-3.1-flash-lite",
+  "gemini-3.5-flash-lite",
 ] as const;
 
 const GROUNDING_COOLDOWN_MS = 10 * 60 * 1000;
@@ -44,7 +44,21 @@ function extractUpstreamStatus(err: unknown): number | undefined {
   return undefined;
 }
 
+function isAbortOrTimeoutError(err: unknown): boolean {
+  if (!(err instanceof Error)) {
+    return false;
+  }
+  return (
+    err.name === "AbortError" ||
+    err.name === "TimeoutError" ||
+    /abort|timed?\s*out/i.test(err.message)
+  );
+}
+
 function isRetryableModelError(err: unknown): boolean {
+  if (isAbortOrTimeoutError(err)) {
+    return true;
+  }
   const status = extractUpstreamStatus(err);
   return (
     status === 503 ||
@@ -56,6 +70,9 @@ function isRetryableModelError(err: unknown): boolean {
 }
 
 function shouldFallbackFromGrounding(err: unknown): boolean {
+  if (isAbortOrTimeoutError(err)) {
+    return true;
+  }
   const status = extractUpstreamStatus(err);
   if (status === 429 || status === 403 || status === 400 || status === 404) {
     return true;
@@ -304,16 +321,27 @@ function buildCandidateList(
   return [primary, ...fallbacks.filter((candidate) => candidate !== primary)];
 }
 
+export interface GeminiGenerateClient {
+  models: {
+    generateContent: GoogleGenAI["models"]["generateContent"];
+  };
+}
+
 export function createGeminiCarScanner(options: {
   apiKey: string;
   model?: string;
   visionModel?: string;
   enrichModel?: string;
+  enableGrounding?: boolean;
+  visionTimeoutMs?: number;
+  enrichTimeoutMs?: number;
+  aiClient?: GeminiGenerateClient;
 }): {
   vision: CarVisionIdentifier;
   enricher: CarMarketEnricher;
 } {
-  const ai = new GoogleGenAI({ apiKey: options.apiKey });
+  const ai: GeminiGenerateClient =
+    options.aiClient ?? new GoogleGenAI({ apiKey: options.apiKey });
 
   const primaryVisionModel =
     options.visionModel?.trim() ||
@@ -323,6 +351,9 @@ export function createGeminiCarScanner(options: {
     options.enrichModel?.trim() ||
     options.model?.trim() ||
     DEFAULT_ENRICH_MODEL;
+  const enableGrounding = options.enableGrounding ?? false;
+  const visionTimeoutMs = options.visionTimeoutMs ?? DEFAULT_VISION_TIMEOUT_MS;
+  const enrichTimeoutMs = options.enrichTimeoutMs ?? DEFAULT_ENRICH_TIMEOUT_MS;
 
   const visionCandidates = buildCandidateList(
     primaryVisionModel,
@@ -335,16 +366,35 @@ export function createGeminiCarScanner(options: {
 
   let groundingDisabledUntilMs = 0;
 
+  async function runWithTimeout<T>(
+    timeoutMs: number,
+    execute: (signal: AbortSignal) => Promise<T>,
+  ): Promise<T> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      controller.abort();
+    }, timeoutMs);
+    try {
+      return await execute(controller.signal);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function generateWithFallback(
     candidates: readonly string[],
+    timeoutMs: number,
     buildParams: (
       model: string,
-    ) => Parameters<typeof ai.models.generateContent>[0],
+      abortSignal: AbortSignal,
+    ) => Parameters<GoogleGenAI["models"]["generateContent"]>[0],
   ) {
     let lastError: unknown;
     for (const candidateModel of candidates) {
       try {
-        return await ai.models.generateContent(buildParams(candidateModel));
+        return await runWithTimeout(timeoutMs, (signal) =>
+          ai.models.generateContent(buildParams(candidateModel, signal)),
+        );
       } catch (err) {
         lastError = err;
         if (!isRetryableModelError(err)) {
@@ -363,7 +413,8 @@ export function createGeminiCarScanner(options: {
       try {
         const response = await generateWithFallback(
           visionCandidates,
-          (model) => ({
+          visionTimeoutMs,
+          (model, abortSignal) => ({
             model,
             contents: [
               {
@@ -382,6 +433,7 @@ export function createGeminiCarScanner(options: {
             config: {
               temperature: 0.1,
               responseMimeType: "application/json",
+              abortSignal,
               responseSchema: {
                 type: Type.OBJECT,
                 properties: {
@@ -433,17 +485,23 @@ export function createGeminiCarScanner(options: {
       const prompt = buildEnrichmentPrompt(identity, supplementalFeatures);
       let text = "";
 
-      const canTryGrounding = Date.now() >= groundingDisabledUntilMs;
+      const canTryGrounding =
+        enableGrounding && Date.now() >= groundingDisabledUntilMs;
       if (canTryGrounding) {
         try {
-          const groundedResponse = await ai.models.generateContent({
-            model: primaryEnrichModel,
-            contents: prompt,
-            config: {
-              temperature: 0.2,
-              tools: [{ googleSearch: {} }],
-            },
-          });
+          const groundedResponse = await runWithTimeout(
+            enrichTimeoutMs,
+            (abortSignal) =>
+              ai.models.generateContent({
+                model: primaryEnrichModel,
+                contents: prompt,
+                config: {
+                  temperature: 0.2,
+                  tools: [{ googleSearch: {} }],
+                  abortSignal,
+                },
+              }),
+          );
           text = groundedResponse.text ?? "";
         } catch (err) {
           if (!shouldFallbackFromGrounding(err)) {
@@ -456,12 +514,14 @@ export function createGeminiCarScanner(options: {
       if (!text.trim()) {
         const directResponse = await generateWithFallback(
           enrichCandidates,
-          (model) => ({
+          enrichTimeoutMs,
+          (model, abortSignal) => ({
             model,
             contents: prompt,
             config: {
               temperature: 0.2,
               responseMimeType: "application/json",
+              abortSignal,
             },
           }),
         );

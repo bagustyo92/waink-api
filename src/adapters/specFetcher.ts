@@ -403,9 +403,11 @@ function isValidOtoModelPageUrl(
 export function createLightSpecFetcher(options?: {
   fetchFn?: typeof fetch;
   timeoutMs?: number;
+  overallTimeoutMs?: number;
 }): SpecFetcher {
   const fetchFn = options?.fetchFn ?? fetch;
-  const timeoutMs = options?.timeoutMs ?? 1500;
+  const timeoutMs = options?.timeoutMs ?? 1200;
+  const overallTimeoutMs = options?.overallTimeoutMs ?? 2000;
 
   async function fetchHtml(
     url: string,
@@ -437,7 +439,7 @@ export function createLightSpecFetcher(options?: {
     }
   }
 
-  async function fetchMetadata(
+  async function fetchMetadataUncapped(
     identity: NormalizedCarIdentity,
   ): Promise<CarMetadataFetchResult> {
     const makeSlug = slugifyAscii(identity.make);
@@ -529,6 +531,32 @@ export function createLightSpecFetcher(options?: {
       rating,
       verifiedOtoUrl,
     };
+  }
+
+  async function fetchMetadata(
+    identity: NormalizedCarIdentity,
+  ): Promise<CarMetadataFetchResult> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeoutFallback = new Promise<CarMetadataFetchResult>((resolve) => {
+      timer = setTimeout(() => {
+        resolve({
+          features: null,
+          rating: null,
+          verifiedOtoUrl: buildOtoSearchFallbackUrl(identity),
+        });
+      }, overallTimeoutMs);
+    });
+
+    try {
+      return await Promise.race([
+        fetchMetadataUncapped(identity),
+        timeoutFallback,
+      ]);
+    } finally {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+      }
+    }
   }
 
   return {

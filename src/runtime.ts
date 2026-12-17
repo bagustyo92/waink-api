@@ -20,6 +20,7 @@ export function createRuntimeApp(
     model: config.geminiModel,
     visionModel: config.geminiVisionModel,
     enrichModel: config.geminiEnrichModel,
+    enableGrounding: config.geminiEnableGrounding,
   });
   const specFetcher = createLightSpecFetcher();
 
